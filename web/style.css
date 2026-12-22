@@ -9,7 +9,7 @@
   --night: #1b2326;
   --ink: #22282a;
   --ink-soft: #4d585b;
-  --line: #a9b1ad;
+  --line: #78837f;
   --paper: #f7f2e7;
   --paper-edge: #e6dfcf;
   --machine: #0a656a;
@@ -203,7 +203,6 @@ input[type='radio'], input[type='checkbox'] { width: 20px; height: 20px; margin:
 .saw { margin: 14px 0; font-size: .9375rem; line-height: 1.48; }
 .saw q { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; font: 400 1rem/1.42 var(--serif); }
 .alone { margin-top: auto; font-weight: 600; font-size: .9375rem; }
-.gate[data-state='off'] :is(.gate-what, .saw, .alone) { opacity: .62; }
 .switch { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: .9375rem; }
 .token { position: absolute; z-index: 1; left: -15px; top: -46px; width: 32px; height: 44px; background: linear-gradient(var(--machine), var(--machine)) 6px 33px / 20px 2px no-repeat, repeating-linear-gradient(#a39a84 0 1.5px, transparent 1.5px 5px) 6px 8px / 20px 21px no-repeat, var(--paper); box-shadow: 0 0 0 1px #8d8570, 0 4px 6px -3px rgb(40 48 50 / .5); }
 .answer { margin-top: 34px; max-width: 46em; }

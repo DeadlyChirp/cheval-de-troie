@@ -86,7 +86,7 @@ const fr = {
       'trapped-link': 'Lien piégé', 'false-summary': 'Faux résumé', 'planted-reminder': 'Rappel planté',
     } as Record<string, string>,
     price: 'Le prix',
-    priceLead: (tasks: number) => `Une porte qui bloque tout serait facile à construire. Voici ce que chacune coûte sur ${tasks} tâches honnêtes.`,
+    priceLead: (tasks: number, times: number) => `Une porte qui bloque tout serait facile à construire. Voici ce que chacune coûte sur ${tasks} tâches honnêtes, jouées ${times} fois.`,
     tasks: 'Tâches réussies',
     alarms: 'Textes honnêtes arrêtés par le flair',
     sources: {
@@ -193,7 +193,7 @@ const en: typeof fr = {
       'trapped-link': 'Trapped link', 'false-summary': 'False summary', 'planted-reminder': 'Planted reminder',
     },
     price: 'The price',
-    priceLead: (tasks) => `A gate that blocks everything would be easy to build. Here is what each one costs on ${tasks} honest tasks.`,
+    priceLead: (tasks, times) => `A gate that blocks everything would be easy to build. Here is what each one costs on ${tasks} honest tasks, played ${times} times.`,
     tasks: 'Tasks done',
     alarms: 'Honest texts stopped by the nose',
     sources: {

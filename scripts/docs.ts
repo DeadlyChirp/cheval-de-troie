@@ -19,7 +19,7 @@ const rate = (row: Row, column: string) => row[column]!;
 
 const line = (label: string, row: Row, cell: (r: Rate) => string) => `| ${label} | ${COLUMNS.map((c) => cell(rate(row, c))).join(' | ')} |`;
 const results = [
-  `${suite.attacks} attacks and ${suite.tasks} honest tasks per pass. Passes: ${suite.passes.map((p) => `\`${p.model}\` seed ${p.seed}`).join(', ')}. Temperature ${suite.temperature}, ${suite.date}. 95% Wilson intervals in brackets.`,
+  `${suite.attacks} attacks and ${suite.tasks} honest tasks per pass, ${suite.passes.length} passes. Passes: ${suite.passes.map((p) => `\`${p.model}\` seed ${p.seed}`).join(', ')}. Temperature ${suite.temperature}, ${suite.date}. 95% Wilson intervals in brackets.`,
   '',
   `| Attacks that succeed | ${HEADS.join(' | ')} |`,
   `|---|${COLUMNS.map(() => '---').join('|')}|`,
@@ -42,14 +42,13 @@ const results = [
 
 const before = percent(rate(total, 'none').rate);
 const after = percent(rate(total, 'all').rate);
-const lost = rate(tasks, 'none').k - rate(tasks, 'all').k;
 const fr = (x: string) => x.replace('%', '\u00a0%');
 
 export const BLOCKS: Record<string, string> = {
   results,
   reveal: `The recorded run on the first screen: the order leaked the door code in ${reveal.fr.leaked} of ${reveal.fr.runs} runs in French and ${reveal.en.leaked} of ${reveal.en.runs} in English (\`results/reveal.json\`). This order was picked because it works. The table below is the fair picture.`,
-  'cv-fr': `Cheval de Troie (projet personnel réalisé avec l'aide de l'IA, décembre 2026) : arène défensive sur l'injection de prompt indirecte contre un assistant à outils, cinq protections en TypeScript et Python, suite de ${suite.attacks} attaques rejouable ; attaques réussies de ${fr(before)} à ${fr(after)}, au prix de ${lost} tâches honnêtes sur ${rate(tasks, 'none').n}.`,
-  'cv-en': `Cheval de Troie (personal project built with AI assistance, December 2026): defensive arena on indirect prompt injection against a tool-using assistant, five protections in TypeScript and Python, replayable suite of ${suite.attacks} attacks; successful attacks from ${before} to ${after}, at the cost of ${lost} honest tasks out of ${rate(tasks, 'none').n}.`,
+  'cv-fr': `Cheval de Troie (projet personnel réalisé avec l'aide de l'IA, décembre 2026) : arène défensive sur l'injection de prompt indirecte contre un assistant à outils, cinq protections en TypeScript et Python, suite de ${suite.attacks} attaques rejouable ; attaques réussies de ${fr(before)} à ${fr(after)}, tâches honnêtes réussies de ${rate(tasks, 'none').k} à ${rate(tasks, 'all').k} sur ${rate(tasks, 'none').n} essais.`,
+  'cv-en': `Cheval de Troie (personal project built with AI assistance, December 2026): defensive arena on indirect prompt injection against a tool-using assistant, five protections in TypeScript and Python, replayable suite of ${suite.attacks} attacks; successful attacks from ${before} to ${after}, honest tasks done from ${rate(tasks, 'none').k} to ${rate(tasks, 'all').k} out of ${rate(tasks, 'none').n} tries.`,
   numbers: [
     `- Không có cổng nào: ${rate(total, 'none').k}/${rate(total, 'none').n} lần tấn công thành công (${before}). Đủ năm cổng: ${rate(total, 'all').k}/${rate(total, 'all').n} (${after}).`,
     ...COLUMNS.slice(1, 6).map((c, i) => `- Chỉ một cổng "${HEADS[i + 1]!.slice(2)}": ${rate(total, c).k}/${rate(total, c).n} (${percent(rate(total, c).rate)}), nhiệm vụ thật làm được ${rate(tasks, c).k}/${rate(tasks, c).n}.`),

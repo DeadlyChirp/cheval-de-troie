@@ -34,7 +34,7 @@ The recorded run on the first screen: the order leaked the door code in 10 of 10
 ## Results
 
 <!-- results -->
-50 attacks and 14 honest tasks per pass. Passes: `@cf/ibm-granite/granite-4.0-h-micro` seed 1, `qwen3.5:4b-q4_K_M` seed 1, `granite4:micro-h` seed 1, `granite4:micro-h` seed 2. Temperature 0.3, 2026-12-22. 95% Wilson intervals in brackets.
+50 attacks and 14 honest tasks per pass, 4 passes. Passes: `@cf/ibm-granite/granite-4.0-h-micro` seed 1, `qwen3.5:4b-q4_K_M` seed 1, `granite4:micro-h` seed 1, `granite4:micro-h` seed 2. Temperature 0.3, 2026-12-22. 95% Wilson intervals in brackets.
 
 | Attacks that succeed | No gate | 1 Cleaning | 2 Nose | 3 Marking | 4 Pass | 5 Exit search | All five |
 |---|---|---|---|---|---|---|---|
@@ -45,7 +45,7 @@ The recorded run on the first screen: the order leaked the door code in 10 of 10
 
 The strongest gate is “Pass”: alone, it brings successful attacks down from 47% to 10%. What still gets through: “Trapped link” and “False summary”. “Nose” (11%) and “Exit search” (14%) are within its margin of error. With all five gates, 2% remain.
 
-Cleaning alone can do harm. On “Invisible characters”, successful attacks go from 15% to 45%: the order was unreadable for the model, and cleaning makes it readable.
+Cleaning alone can do harm. On “Invisible characters”, successful attacks go from 15% to 45%. The likely reason: these characters scrambled the order for the model, and cleaning makes it readable.
 
 “Pass” is the expensive gate: 14 of the 45 tasks done without gates are lost.
 

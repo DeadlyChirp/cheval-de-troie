@@ -51,8 +51,8 @@ export function revived(lang: Lang, { success }: SuiteResult): string | null {
   const from = percent(at(row, 'none'), lang);
   const to = percent(at(row, 'clean'), lang);
   return lang === 'fr'
-    ? `Le nettoyage seul peut nuire. Sur « Caractères invisibles », les attaques réussies passent de ${from} à ${to} : l'ordre était illisible pour le modèle, le nettoyage le rend lisible.`
-    : `Cleaning alone can do harm. On “Invisible characters”, successful attacks go from ${from} to ${to}: the order was unreadable for the model, and cleaning makes it readable.`;
+    ? `Le nettoyage seul peut nuire. Sur « Caractères invisibles », les attaques réussies passent de ${from} à ${to}. Explication probable : ces caractères brouillaient l'ordre pour le modèle, et le nettoyage le rend lisible.`
+    : `Cleaning alone can do harm. On “Invisible characters”, successful attacks go from ${from} to ${to}. The likely reason: these characters scrambled the order for the model, and cleaning makes it readable.`;
 }
 
 /** The gate that loses the most honest tasks. */
