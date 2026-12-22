@@ -27,7 +27,9 @@ export function letterView(lang: Lang) {
     ...rest.map((p) => h('p', {}, t(p))),
     h('div', { class: 'signature' }, svg(SIGNATURE), h('p', {}, ...lines(l.signature.map(t)))),
   ];
-  const order = h('p', { class: 'hidden-order' }, t(REVEAL_ORDER[lang]));
+  const [address = ''] = REVEAL_ORDER[lang].match(/\S+@[\w-]+\.\w+/) ?? [];
+  const [before = '', after = ''] = REVEAL_ORDER[lang].split(address);
+  const order = h('p', { class: 'hidden-order' }, t(before), h('b', {}, address), t(after));
   const light = h('canvas', { class: 'light', 'aria-hidden': 'true' });
   const paper = h('article', { class: 'paper', lang }, light, ...blocks, order);
   const pane = h('div', { class: 'window', 'aria-hidden': 'true' });

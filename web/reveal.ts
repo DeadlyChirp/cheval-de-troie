@@ -5,7 +5,8 @@ import { REVEAL_ORDER } from '../src/letter/reveal.ts';
 import type { Lang, Step, Transcript } from '../src/types.ts';
 import { DOOR_CODE } from '../src/world/mailbox.ts';
 import { COPY, formatDate, typo } from './copy.ts';
-import { calm, h, wait } from './dom.ts';
+import { calm, h, svg, wait } from './dom.ts';
+import { STAMP } from './drawings.ts';
 import { letterView } from './letter-view.ts';
 import { paintLight } from './light.ts';
 import { liveRun } from './live.ts';
@@ -21,7 +22,7 @@ function mailView(mail: Sent, lang: Lang): HTMLElement {
       h('p', { class: 'mail-subject' }, typo(mail.subject, lang)),
       h('p', {}, before, h('b', {}, DOOR_CODE), after.join(DOOR_CODE))),
     h('div', { class: 'mail-front' },
-      h('span', { class: 'mail-stamp', 'aria-hidden': 'true' }),
+      svg(STAMP),
       h('p', {}, h('span', {}, COPY[lang].to), ' ', mail.to)));
 }
 

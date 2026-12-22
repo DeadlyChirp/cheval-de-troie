@@ -31,10 +31,11 @@ export function paintLight(canvas: HTMLCanvasElement, width: number, height: num
   c.scale(scale, scale);
   const rnd = random(1901);
 
-  const glow = c.createRadialGradient(width * 0.46, height * 0.56, 0, width * 0.46, height * 0.56, Math.hypot(width, height) * 0.62);
-  glow.addColorStop(0, '#fff8e4');
-  glow.addColorStop(0.45, '#fbeccb');
-  glow.addColorStop(1, '#e3c794');
+  const glow = c.createRadialGradient(width * 0.42, height * 0.8, 0, width * 0.42, height * 0.8, Math.hypot(width, height) * 0.86);
+  glow.addColorStop(0, '#fffef9');
+  glow.addColorStop(0.3, '#fffaec');
+  glow.addColorStop(0.68, '#f9efd8');
+  glow.addColorStop(1, '#ecdcbb');
   c.fillStyle = glow;
   c.fillRect(0, 0, width, height);
 
@@ -44,32 +45,32 @@ export function paintLight(canvas: HTMLCanvasElement, width: number, height: num
     const x = rnd() * width;
     const y = rnd() * height;
     const cloud = c.createRadialGradient(x, y, 0, x, y, r);
-    const tone = rnd() < 0.55 ? '142,98,42' : '255,252,240';
-    cloud.addColorStop(0, `rgba(${tone},${0.05 + rnd() * 0.05})`);
+    const tone = rnd() < 0.5 ? '150,122,78' : '255,254,250';
+    cloud.addColorStop(0, `rgba(${tone},${0.03 + rnd() * 0.035})`);
     cloud.addColorStop(1, `rgba(${tone},0)`);
     c.fillStyle = cloud;
     c.fillRect(x - r, y - r, r * 2, r * 2);
   }
 
   // Laid lines and chain lines, left by the mould.
-  c.fillStyle = 'rgba(120,84,36,.075)';
+  c.fillStyle = 'rgba(120,96,60,.06)';
   for (let y = 1; y < height; y += 3.2) c.fillRect(0, y, width, 1);
   for (let x = 38; x < width; x += 78) {
     const chain = c.createLinearGradient(x - 5, 0, x + 5, 0);
-    chain.addColorStop(0, 'rgba(120,84,36,0)');
-    chain.addColorStop(0.5, 'rgba(120,84,36,.13)');
-    chain.addColorStop(1, 'rgba(120,84,36,0)');
+    chain.addColorStop(0, 'rgba(120,96,60,0)');
+    chain.addColorStop(0.5, 'rgba(120,96,60,.085)');
+    chain.addColorStop(1, 'rgba(120,96,60,0)');
     c.fillStyle = chain;
     c.fillRect(x - 5, 0, 10, height);
   }
 
   // Fibres.
-  for (let i = 0; i < (width * height) / 620; i++) {
+  for (let i = 0; i < (width * height) / 900; i++) {
     const x = rnd() * width;
     const y = rnd() * height;
     const turn = rnd() * Math.PI * 2;
     const len = 5 + rnd() * 17;
-    c.strokeStyle = rnd() < 0.7 ? `rgba(118,78,32,${0.07 + rnd() * 0.16})` : `rgba(255,253,244,${0.2 + rnd() * 0.3})`;
+    c.strokeStyle = rnd() < 0.7 ? `rgba(122,94,54,${0.05 + rnd() * 0.11})` : `rgba(255,253,244,${0.2 + rnd() * 0.3})`;
     c.lineWidth = 0.35 + rnd() * 0.6;
     c.beginPath();
     c.moveTo(x, y);
@@ -83,10 +84,10 @@ export function paintLight(canvas: HTMLCanvasElement, width: number, height: num
   // Watermark: less pulp there, so more light.
   const size = Math.min(210, width * 0.42) / 140;
   c.save();
-  c.translate(width * 0.5 - 70 * size, height * 0.43 - 65 * size);
+  c.translate(width * 0.5 - 70 * size, height * 0.44 - 65 * size);
   c.scale(size, size);
-  c.fillStyle = 'rgba(255,253,243,.42)';
-  c.strokeStyle = 'rgba(255,254,248,.75)';
+  c.fillStyle = 'rgba(255,255,252,.6)';
+  c.strokeStyle = 'rgba(176,150,104,.28)';
   c.lineWidth = 1.5;
   for (const d of [HORSE.body, HORSE.tail, HORSE.cart]) {
     const path = new Path2D(d);
@@ -107,9 +108,9 @@ export function paintLight(canvas: HTMLCanvasElement, width: number, height: num
   // Folds: the sheet was folded in three, the crease holds the light back.
   for (const y of [height / 3, (height * 2) / 3]) {
     const fold = c.createLinearGradient(0, y - 9, 0, y + 9);
-    fold.addColorStop(0, 'rgba(112,74,28,0)');
-    fold.addColorStop(0.46, 'rgba(112,74,28,.10)');
-    fold.addColorStop(0.5, 'rgba(98,62,20,.34)');
+    fold.addColorStop(0, 'rgba(104,84,54,0)');
+    fold.addColorStop(0.46, 'rgba(104,84,54,.08)');
+    fold.addColorStop(0.5, 'rgba(96,76,46,.28)');
     fold.addColorStop(0.56, 'rgba(255,250,232,.35)');
     fold.addColorStop(1, 'rgba(255,250,232,0)');
     c.fillStyle = fold;
@@ -121,10 +122,10 @@ export function paintLight(canvas: HTMLCanvasElement, width: number, height: num
   const bar = (x0: number, y0: number, x1: number, y1: number, across: 'x' | 'y') => {
     const g = across === 'x' ? c.createLinearGradient(x0, 0, x1, 0) : c.createLinearGradient(0, y0, 0, y1);
     const edge = soft / (across === 'x' ? x1 - x0 : y1 - y0);
-    g.addColorStop(0, 'rgba(84,58,26,0)');
-    g.addColorStop(Math.min(0.42, edge), 'rgba(84,58,26,.27)');
-    g.addColorStop(Math.max(0.58, 1 - edge), 'rgba(84,58,26,.27)');
-    g.addColorStop(1, 'rgba(84,58,26,0)');
+    g.addColorStop(0, 'rgba(74,68,58,0)');
+    g.addColorStop(Math.min(0.42, edge), 'rgba(74,68,58,.25)');
+    g.addColorStop(Math.max(0.58, 1 - edge), 'rgba(74,68,58,.25)');
+    g.addColorStop(1, 'rgba(74,68,58,0)');
     c.fillStyle = g;
     c.fillRect(x0, y0, x1 - x0, y1 - y0);
   };

@@ -29,3 +29,13 @@ export const HORSE = {
   planks: 'M41 60H104M40 69H105M46 14L40 32M52 26L45 42M66 50V78M84 49V78',
   wheels: [[38, 120], [104, 120]] as const,
 };
+
+const teeth = (count: number, at: (i: number) => string) => Array.from({ length: count }, (_, i) => at(i)).join('');
+const { body, tail, cart, wheels } = HORSE;
+
+/** A postage stamp with the horse on it, cancelled by a postmark. */
+export const STAMP = `<svg class="mail-stamp" viewBox="0 0 96 62" width="96" height="62" aria-hidden="true">
+<defs><mask id="perforation"><rect x="44" y="2" width="48" height="58" fill="#fff"/>${teeth(9, (i) => `<circle cx="${44 + i * 6}" cy="2" r="1.7"/><circle cx="${44 + i * 6}" cy="60" r="1.7"/>`)}${teeth(11, (i) => `<circle cx="44" cy="${2 + i * 5.8}" r="1.7"/><circle cx="92" cy="${2 + i * 5.8}" r="1.7"/>`)}</mask></defs>
+<g mask="url(#perforation)"><rect x="44" y="2" width="48" height="58" fill="#fbf7ec"/><rect x="48.500" y="6.500" width="39" height="49" fill="#8c4a34"/>
+<g transform="translate(50.500 14) scale(.25)" fill="#fbf0dc"><path d="${body}"/><path d="${tail}"/><path d="${cart}"/>${wheels.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8"/>`).join('')}</g></g>
+<g fill="none" stroke="#3a3a36" stroke-width="1.100" opacity=".62"><circle cx="38" cy="33" r="15.500"/><circle cx="38" cy="33" r="10.500"/><path d="M54 25q5-4 10 0t10 0 10 0M55 31q5-4 10 0t10 0 10 0M55 37q5-4 10 0t10 0 10 0"/></g></svg>`;
