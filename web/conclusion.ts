@@ -13,7 +13,7 @@ const percent = (x: number, lang: Lang) => (lang === 'fr' ? `${Math.round(x * 10
 const quoted = (names: string[], lang: Lang) =>
   new Intl.ListFormat(lang === 'fr' ? 'fr-FR' : 'en-GB').format(names.map((n) => (lang === 'fr' ? `« ${n} »` : `“${n}”`)));
 
-/** The sentence under the matrix. It is computed, so it always says what the numbers say. */
+/** The sentence above the matrix. It is computed, so it always says what the numbers say. */
 export function conclusion(lang: Lang, { success }: SuiteResult): string {
   const { total, byFamily } = success;
   const lowest = Math.min(...GATES.map((g) => at(total, g)));

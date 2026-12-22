@@ -8,7 +8,7 @@ import { conclusion, cost, revived } from '../web/conclusion.ts';
 
 type Row = Record<string, Rate>;
 const COLUMNS = ['none', 'clean', 'sniff', 'mark', 'pass', 'exit', 'all'];
-const HEADS = ['No gate', '1 Cleaning', '2 Nose', '3 Marking', '4 Pass', '5 Exit search', 'All five'];
+const HEADS = ['No gate', '1 Cleaning', '2 Detector', '3 Marking', '4 Pass', '5 Exit search', 'All five'];
 
 /** One decimal below 1%, so that 0 out of 1,000 does not claim an interval of exactly zero. */
 const percent = (x: number) => (x > 0 && x < 0.01 ? `${(x * 100).toFixed(1)}%` : `${Math.round(x * 100)}%`);

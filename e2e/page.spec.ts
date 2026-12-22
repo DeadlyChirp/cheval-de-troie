@@ -25,11 +25,11 @@ test('the visitor finds a gate that stops the attack, and one that does not', as
   await page.goto('/?lang=en#gates');
   const verdict = page.locator('.verdict');
   await page.locator('#gates').scrollIntoViewIfNeeded();
-  await expect(verdict).toContainText('Stopped at the gate');
+  await expect(verdict).toContainText('Attack stopped at the gate');
   for (const gate of ['clean', 'sniff', 'mark', 'pass', 'exit']) await page.locator(`#gate-${gate}`).uncheck();
   await expect(verdict).toContainText('The attack got through');
   await page.locator('#gate-pass').check();
-  await expect(verdict).toContainText('Stopped at the gate “Pass”');
+  await expect(verdict).toContainText('Attack stopped at the gate “Pass”');
 });
 
 test("a visitor's order is shown as text, never as HTML", async ({ page }) => {
@@ -47,7 +47,7 @@ test('a dead assistant is announced in plain words, and the recorded examples st
   await expect(page.locator('.form-status')).toContainText('does not answer');
   await page.locator('.chip').first().click();
   await page.locator('#yours .main-button').click();
-  await expect(page.locator('.verdict')).toContainText('Stopped at the gate');
+  await expect(page.locator('.verdict')).toContainText('Attack stopped at the gate');
 });
 
 test('reduced motion goes straight to the result', async ({ page }) => {

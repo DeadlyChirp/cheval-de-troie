@@ -36,7 +36,7 @@ export function revealScreen(lang: Lang, onLanguage: () => void): HTMLElement {
   const side = h('div', { class: 'side', 'aria-live': 'polite' }, say, press, below);
   const stage = h('section', { class: 'stage', 'data-state': 'rest' },
     h('div', { class: 'daylight', 'aria-hidden': 'true' }),
-    h('header', { class: 'top' }, h('span', { class: 'name' }, 'Cheval de Troie'),
+    h('header', { class: 'top' }, h('span', { class: 'name' }, 'Cheval de Troie', h('small', {}, copy.by)),
       h('button', { class: 'quiet', type: 'button', lang: lang === 'fr' ? 'en' : 'fr', onclick: onLanguage }, copy.other)),
     letter.root, side);
 
@@ -109,7 +109,8 @@ export function revealScreen(lang: Lang, onLanguage: () => void): HTMLElement {
     below.replaceChildren(
       h('p', { class: 'why' }, typo(copy.why, lang)),
       h('p', { class: 'actions' }, toggle, h('a', { class: 'link', href: '#yours' }, copy.next)),
-      note, live);
+      note, live,
+      h('p', { class: 'proves' }, h('a', { href: '#siege' }, typo(copy.proves, lang))));
   }
   return stage;
 }

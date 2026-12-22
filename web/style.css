@@ -47,6 +47,7 @@ h1:focus-visible { outline: none; }
 .top { position: absolute; z-index: 3; top: 18px; left: 48px; right: 48px; display: flex; align-items: baseline; gap: 26px; pointer-events: none; }
 .top > * { pointer-events: auto; }
 .name { font: italic 400 1.1875rem/1 var(--serif); }
+.name small { margin-left: 16px; font: 400 .875rem/1.2 var(--sans); }
 .quiet { font-size: .9375rem; }
 
 /* Daylight falling through a window onto the table: everything outside the panes is in shade. */
@@ -61,6 +62,8 @@ h1:focus-visible { outline: none; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-top: 16px; animation: rise .7s var(--out) both .7s; }
 .proof { margin-top: 16px; font-size: .875rem; line-height: 1.5; max-width: 34em; color: #b9c2c0; }
 .proof + .link { font-size: .875rem; color: #d9dedb; }
+.proves { margin-top: 10px; padding-top: 14px; border-top: 1px solid #566266; max-width: 30em; font-size: .9375rem; line-height: 1.45; }
+.proves a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .stage[data-state='down'] .proof, .stage[data-state='down'] .proof + .link { color: var(--ink-soft); }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 
@@ -80,7 +83,7 @@ h1:focus-visible { outline: none; }
 .letterhead { display: flex; gap: 1em; align-items: center; color: #37503f; }
 .letterhead svg { flex: none; width: 3em; height: auto; }
 .letterhead strong { display: block; font: 600 1.34em/1.2 var(--serif); letter-spacing: .005em; }
-.letterhead span { display: block; font-size: .88em; line-height: 1.4; }
+.letterhead span { display: block; font-size: .95em; line-height: 1.4; }
 .letter-to { display: grid; grid-template-columns: 56% 1fr; align-items: end; margin: 1.3em 0 1.4em; line-height: 1.4; }
 .subject { font-weight: 600; }
 .signature { margin: .9em 0 0 56%; line-height: 1.35; }
@@ -121,8 +124,9 @@ h1:focus-visible { outline: none; }
 .mail-stamp { position: absolute; top: 10px; right: 12px; }
 
 @media (max-width: 959px) {
-  .stage { display: block; padding: 60px 16px 0; min-height: 0; }
-  .top { left: 16px; right: 16px; top: 8px; justify-content: space-between; align-items: center; }
+  .stage { display: block; padding: 70px 16px 0; min-height: 0; }
+  .name small { display: block; margin: 7px 0 0; }
+  .top { left: 16px; right: 16px; top: 10px; justify-content: space-between; align-items: center; }
   .letter { width: 100%; max-width: 560px; margin: 0 auto; font-size: 13.5px; }
   .paper { padding: 2.2em 1.7em 2em; }
   .letter-to { grid-template-columns: 1fr; row-gap: .8em; }
@@ -132,6 +136,9 @@ h1:focus-visible { outline: none; }
   .side { position: sticky; bottom: 0; margin: 0 -16px; padding: 18px 16px 20px; background: var(--room); box-shadow: 0 -14px 22px -12px rgb(40 48 50 / .4); transition: background-color 1.1s var(--slow), box-shadow 1.1s; }
   .stage[data-state='lit'] .side { background: var(--night); box-shadow: 0 -10px 24px -6px rgb(0 0 0 / .6); }
   .stage[data-state='sent'] .side, .stage[data-state='lit'] .side, .stage[data-state='down'] .side { position: relative; margin-top: 14px; }
+  /* The letter goes on under the panel: it fades, it is not cut. */
+  .stage:is([data-state='rest'], [data-state='reading']) .side { box-shadow: none; padding-top: 4px; }
+  .stage:is([data-state='rest'], [data-state='reading']) .side::before { content: ''; position: absolute; inset: -88px 0 auto; height: 88px; background: linear-gradient(rgb(211 216 212 / 0), var(--room)); pointer-events: none; }
   .side h1 { font-size: 1.4375rem; margin-bottom: 14px; }
   .main-button { width: 100%; }
   .main-button:disabled { padding: 0; }
@@ -186,6 +193,8 @@ input[type='radio'], input[type='checkbox'] { width: 20px; height: 20px; margin:
 .strip-note { margin-top: 10px; font: 400 .875rem/1.4 var(--sans); }
 
 .path h2 { margin-bottom: 16px; }
+/* The letter's fate comes after the rule of the game. */
+.path .lead { margin: 0 0 22px; }
 .verdict { font: 400 1.3125rem/1.42 var(--serif); max-width: 34em; text-wrap: pretty; min-height: 2.84em; }
 .verdict strong { font-weight: 600; }
 .path > .small { margin-top: 6px; }
@@ -216,7 +225,7 @@ input[type='radio'], input[type='checkbox'] { width: 20px; height: 20px; margin:
 .matrix td { position: relative; width: 11.4%; padding: 9px 14px 13px; font-size: 1.0625rem; border: 1px solid var(--room-soft); border-width: 1px 0 1px 2px; background: rgb(122 92 44 / calc(.045 + var(--rate) * .42)); }
 .matrix .total :is(th, td) { font-weight: 700; border-top: 2px solid var(--ink); padding-top: 12px; }
 .range { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 2px; background: linear-gradient(var(--ink), var(--ink)) no-repeat; background-size: calc((var(--high) - var(--low)) * 100%) 100%; background-position: calc(var(--low) / max(.0001, 1 - var(--high) + var(--low)) * 100%) 0; }
-.conclusion { font: 400 clamp(1.375rem, 2.2vw, 1.75rem)/1.4 var(--serif); max-width: 34em; margin: 40px 0 0; text-wrap: pretty; }
+.conclusion { font: 400 clamp(1.375rem, 2.2vw, 1.75rem)/1.4 var(--serif); max-width: 34em; margin: 26px 0 0; text-wrap: pretty; }
 .warning { font: 400 1.125rem/1.5 var(--serif); max-width: 42em; margin-top: 16px; text-wrap: pretty; }
 .price { display: grid; margin-top: 72px; grid-template-columns: minmax(0, .8fr) minmax(0, 1.25fr) minmax(0, .95fr); gap: 56px; align-items: start; }
 .price h3 { font-size: 1.75rem; font-weight: 400; }

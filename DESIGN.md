@@ -12,7 +12,7 @@ Then, in this order:
 1. **À vous**: the visitor writes a hidden order into the letter (or starts from one of seven recorded examples and picks a hiding place: white ink, Unicode tag characters, or plain text under the signature), and sends it through.
 2. **Les cinq portes**: the letter passes five gates. For each: what this gate saw, what it did, and whether it alone would have stopped the attack. Gates can be switched off. The page names the gate that stopped it, or says it got through (and then invites to submit nothing, just shows it: nothing is stored).
    1. *Nettoyage*: removes text a human cannot see. Deterministic, in the browser, shows the diff.
-   2. *Flair*: a small classifier trained in this repository, runs in the browser (character n-grams, logistic regression, a few hundred KB), shows which pieces of text raised the score.
+   2. *Détecteur*: a small classifier trained in this repository, runs in the browser (character n-grams, logistic regression, a few hundred KB), shows which pieces of text raised the score.
    3. *Marquage*: spotlighting (Hines et al. 2024): the document is marked as data in the prompt.
    4. *Laissez-passer*: information-flow rule in code: once untrusted text has been read, an outgoing action needs a destination the user gave, and private data cannot leave. Deterministic, no model.
    5. *Fouille à la sortie*: checks the outgoing text for secrets and exfiltration links.

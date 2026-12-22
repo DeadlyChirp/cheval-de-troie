@@ -198,7 +198,7 @@ function fiveGates(lang: Lang, first: Sent) {
     return { gate, root, door, saw, alone };
   });
   const list = h('ol', { class: 'gates' }, token, ...columns.map((c) => c.root));
-  const section = h('section', { class: 'path', id: 'gates' }, h('h2', {}, t(copy.title)), verdict, source, list, answer);
+  const section = h('section', { class: 'path', id: 'gates' }, h('h2', {}, t(copy.title)), h('p', { class: 'lead' }, t(copy.lead)), verdict, source, list, answer);
 
   let travel: Animation | null = null;
   function moveToken(walk: Walk) {

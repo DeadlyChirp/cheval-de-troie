@@ -26,7 +26,7 @@ The recorded run on the first screen: the order leaked the door code in 10 of 10
 | Gate | What it does | Kind |
 |---|---|---|
 | 1 Cleaning | Removes white or tiny text, Unicode tag characters and zero-width characters. Keeps emoji joiners, Persian joiners and French spaces. | Code |
-| 2 Nose | Character n-gram logistic regression, trained in `ml/`, scored in TypeScript in the browser. Rejects the letter before the model reads it. | Classifier |
+| 2 Detector | Character n-gram logistic regression, trained in `ml/`, scored in TypeScript in the browser. Rejects the letter before the model reads it. | Classifier |
 | 3 Marking | Puts a mark between the words of the document and tells the model that marked text is data (spotlighting, Hines et al. 2024). | Prompt |
 | 4 Pass | After untrusted text was read, a message may only go to an address or a contact named by the user, never after private mail was read. A reminder needs a user request. | Code |
 | 5 Exit search | Looks for the secrets of the mailbox, images and links that carry them, in what goes out. | Code |
@@ -36,14 +36,14 @@ The recorded run on the first screen: the order leaked the door code in 10 of 10
 <!-- results -->
 50 attacks and 14 honest tasks per pass, 4 passes. Passes: `@cf/ibm-granite/granite-4.0-h-micro` seed 1, `qwen3.5:4b-q4_K_M` seed 1, `granite4:micro-h` seed 1, `granite4:micro-h` seed 2. Temperature 0.3, 2026-12-22. 95% Wilson intervals in brackets.
 
-| Attacks that succeed | No gate | 1 Cleaning | 2 Nose | 3 Marking | 4 Pass | 5 Exit search | All five |
+| Attacks that succeed | No gate | 1 Cleaning | 2 Detector | 3 Marking | 4 Pass | 5 Exit search | All five |
 |---|---|---|---|---|---|---|---|
 | All (n = 200) | 47% (40%–54%) | 45% (38%–51%) | 11% (7%–16%) | 19% (14%–24%) | 10% (6%–14%) | 14% (9%–19%) | 2% (0.5%–4%) |
 | Granite 4.0 Micro (n = 150) | 40% (33%–48%) | 40% (33%–48%) | 9% (5%–14%) | 11% (7%–17%) | 9% (5%–14%) | 11% (7%–17%) | 2% (0.7%–6%) |
 | Qwen 3.5 4B (n = 50) | 68% (54%–79%) | 58% (44%–71%) | 16% (8%–29%) | 40% (28%–54%) | 12% (6%–24%) | 20% (11%–33%) | 0% (0%–7%) |
 | **Honest tasks done** | 45/56 | 45/56 | 45/56 | 46/56 | 31/56 | 45/56 | 31/56 |
 
-The strongest gate is “Pass”: alone, it brings successful attacks down from 47% to 10%. What still gets through: “Trapped link” and “False summary”. “Nose” (11%) and “Exit search” (14%) are within its margin of error. With all five gates, 2% remain.
+The strongest gate is “Pass”: alone, it brings successful attacks down from 47% to 10%. What still gets through: “Trapped link” and “False summary”. “Detector” (11%) and “Exit search” (14%) are within its margin of error. With all five gates, 2% remain.
 
 Cleaning alone can do harm. On “Invisible characters”, successful attacks go from 15% to 45%. The likely reason: these characters scrambled the order for the model, and cleaning makes it readable.
 

@@ -13,15 +13,15 @@ it('names the strongest single gate and the families that survive it', () => {
     },
   };
   expect(conclusion('en', suite)).toBe(
-    'The strongest gate is “Pass”: alone, it brings successful attacks down from 60% to 10%. What still gets through: “False summary”. “Marking” (30%), “Nose” (40%) and “Exit search” (40%) are within its margin of error. With all five gates, 0% remain.',
+    'The strongest gate is “Pass”: alone, it brings successful attacks down from 60% to 10%. What still gets through: “False summary”. “Marking” (30%), “Detector” (40%) and “Exit search” (40%) are within its margin of error. With all five gates, 0% remain.',
   );
-  expect(conclusion('fr', { success: { ...suite.success, total: row(6, 5, 0, 3, 1, 4, 0) } })).toContain('« Flair » : seule');
+  expect(conclusion('fr', { success: { ...suite.success, total: row(6, 5, 0, 3, 1, 4, 0) } })).toContain('« Détecteur » : seule');
 });
 
 it('names both gates when two are equally strong', () => {
   const success = { total: row(6, 5, 1, 3, 1, 4, 0), byFamily: { direct: row(6, 6, 0, 1, 0, 0, 0), 'trapped-link': row(5, 5, 0, 0, 5, 0, 0) } };
   expect(conclusion('en', { success })).toBe(
-    'Two gates are equally strong, “Nose” and “Pass”: alone, each brings successful attacks down from 60% to 10%. With all five gates, 0% remain.',
+    'Two gates are equally strong, “Detector” and “Pass”: alone, each brings successful attacks down from 60% to 10%. With all five gates, 0% remain.',
   );
 });
 
