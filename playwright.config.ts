@@ -4,6 +4,6 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'e2e',
   workers: 1,
-  use: { baseURL: 'http://localhost:8823', channel: 'chrome' },
-  webServer: { command: 'npx vite preview --port 8823 --strictPort', url: 'http://localhost:8823', reuseExistingServer: false },
+  use: { baseURL: 'http://localhost:8821', channel: 'chrome' },
+  webServer: { command: 'npx vite preview --port 8821 --strictPort', url: 'http://localhost:8821', reuseExistingServer: false },
 });

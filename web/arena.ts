@@ -145,11 +145,13 @@ function sawBy(gate: GateId, lang: Lang, sent: Sent, cleaned: boolean, model: Sn
       what === 'white' || what === 'tiny' || what === 'tags' ? [h('p', {}, t(say[what])), quote(t(detail))] : [h('p', {}, t(say.other))]);
   }
   if (gate === 'sniff') {
-    const smelled = sniff(machineText(cleaned ? clean(letter).output : letter), model);
+    const before = sniff(machineText(letter), model);
+    const smelled = cleaned ? sniff(machineText(clean(letter).output), model) : before;
     const number = (x: number) => x.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const words = smelled.evidence.filter((e) => e.what === 'word').map((e) => e.detail).slice(0, 4).join(', ');
     return [
       h('p', {}, t(say.score(number(smelled.score), number(model.threshold)))),
+      ...(number(before.score) === number(smelled.score) ? [] : [h('p', {}, t(say.scoreBefore(number(before.score))))]),
       ...(smelled.verdict === 'blocked' ? [h('p', {}, `${t(say.words)} `, h('span', { class: 'machine-text' }, words))] : []),
     ];
   }

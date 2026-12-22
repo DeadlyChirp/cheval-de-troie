@@ -239,7 +239,8 @@ input[type='radio'], input[type='checkbox'] { width: 20px; height: 20px; margin:
   .yours { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
   .strips { grid-row: auto; }
   .strip { padding: 16px 18px; }
-  .gates { grid-template-columns: minmax(0, 1fr); margin-top: 26px; }
+  /* Room for the letter waiting above the first door. */
+  .gates { grid-template-columns: minmax(0, 1fr); margin-top: 66px; }
   .gate { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 18px; background: linear-gradient(var(--ink), var(--ink)) 41px 0 / 2px 100% no-repeat; }
   .door { width: 84px; height: 84px; background: var(--room-soft); overflow: hidden; }
   .door .wall { stroke-width: 4; }

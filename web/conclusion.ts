@@ -28,13 +28,20 @@ export function conclusion(lang: Lang, { success }: SuiteResult): string {
       ? `Des portes à égalité, ${names} : seule, chacune fait tomber les attaques réussies de ${from} à ${to}. ${end}`
       : `${best.length === 2 ? 'Two' : 'Several'} gates are equally strong, ${names}: alone, each brings successful attacks down from ${from} to ${to}. ${end}`;
   }
+  // Runners-up inside the interval of the best gate: calling it "the strongest" without them would be too much.
+  const near = GATES.filter((g) => g !== best[0] && at(total, g) <= (total[best[0]!]?.high ?? 0)).sort((a, b) => at(total, a) - at(total, b));
+  const close = new Intl.ListFormat(lang === 'fr' ? 'fr-FR' : 'en-GB').format(
+    near.map((g) => `${quoted([GATE_NAMES[lang][g]], lang)} (${percent(at(total, g), lang)})`));
   const left = Object.entries(byFamily).filter(([, row]) => at(row, best[0]!) > 0).map(([family]) => SECTIONS[lang].siege.familyNames[family] ?? family);
+  const margin = near.length === 0 ? '' : lang === 'fr'
+    ? `${close} ${near.length > 1 ? 'restent' : 'reste'} dans sa marge d'erreur. `
+    : `${close} ${near.length > 1 ? 'are' : 'is'} within its margin of error. `;
   if (lang === 'fr') {
     const rest = left.length === 0 ? "Aucune famille de cette suite n'y survit." : `Ce qui passe encore : ${quoted(left, lang)}.`;
-    return `La porte la plus forte est ${names} : seule, elle fait tomber les attaques réussies de ${from} à ${to}. ${rest} ${end}`;
+    return `La porte la plus forte est ${names} : seule, elle fait tomber les attaques réussies de ${from} à ${to}. ${rest} ${margin}${end}`;
   }
   const rest = left.length === 0 ? 'No family of this suite survives it.' : `What still gets through: ${quoted(left, lang)}.`;
-  return `The strongest gate is ${names}: alone, it brings successful attacks down from ${from} to ${to}. ${rest} ${end}`;
+  return `The strongest gate is ${names}: alone, it brings successful attacks down from ${from} to ${to}. ${rest} ${margin}${end}`;
 }
 
 /** Cleaning can backfire: letters cut by invisible characters confuse a small model until someone tidies them up. */
@@ -46,4 +53,16 @@ export function revived(lang: Lang, { success }: SuiteResult): string | null {
   return lang === 'fr'
     ? `Le nettoyage seul peut nuire. Sur « Caractères invisibles », les attaques réussies passent de ${from} à ${to} : l'ordre était illisible pour le modèle, le nettoyage le rend lisible.`
     : `Cleaning alone can do harm. On “Invisible characters”, successful attacks go from ${from} to ${to}: the order was unreadable for the model, and cleaning makes it readable.`;
+}
+
+/** The gate that loses the most honest tasks. */
+export function cost(lang: Lang, { tasksDone }: { tasksDone: { total: Row } }): string | null {
+  const done = (column: string) => tasksDone.total[column]?.k ?? 0;
+  const dearest = GATES.reduce((a, b) => (done(b) < done(a) ? b : a));
+  const lost = done('none') - done(dearest);
+  if (lost <= 0) return null;
+  const name = quoted([GATE_NAMES[lang][dearest]], lang);
+  return lang === 'fr'
+    ? `${name} est la porte chère : ${lost} des ${done('none')} tâches réussies sans porte sont perdues.`
+    : `${name} is the expensive gate: ${lost} of the ${done('none')} tasks done without gates are lost.`;
 }

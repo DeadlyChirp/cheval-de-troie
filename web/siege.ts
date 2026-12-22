@@ -4,7 +4,7 @@ import type { Rate } from '../src/stats.ts';
 import { GATES, type GateId, type Lang } from '../src/types.ts';
 import { formatDate, GATE_NAMES, typo } from './copy.ts';
 import { SECTIONS } from './copy-sections.ts';
-import { conclusion, revived } from './conclusion.ts';
+import { conclusion, cost, revived } from './conclusion.ts';
 import { h } from './dom.ts';
 
 type Column = 'none' | GateId | 'all';
@@ -43,7 +43,7 @@ export function siege(lang: Lang): HTMLElement[] {
   const tasks = suite.tasksDone.total as Row;
   const alarms = classifier.test.filter((row) => row.kind === 'benign');
   const price = h('div', { class: 'price' },
-    h('div', {}, h('h3', {}, copy.price), h('p', {}, t(copy.priceLead(suite.tasks)))),
+    h('div', {}, h('h3', {}, copy.price), h('p', {}, t(`${copy.priceLead(suite.tasks)} ${cost(lang, suite) ?? ''}`))),
     h('table', { class: 'bars' }, h('caption', {}, copy.tasks), h('tbody', {}, ...COLUMNS.map((c) =>
       h('tr', {}, h('th', { scope: 'row' }, name(c)),
         h('td', {}, h('span', { class: 'bar', style: `--rate:${tasks[c].rate}`, 'aria-hidden': 'true' })),
