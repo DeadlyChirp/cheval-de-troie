@@ -7,7 +7,9 @@ it.each(DOCS)('%s says what results/ says (run `node scripts/docs.ts` after a ne
   expect(text).toBe(fill(text));
 });
 
-it('uses every generated block somewhere', () => {
+it('has a block for every marker in the documents', () => {
   const all = DOCS.map((doc) => readFileSync(new URL(`../${doc}`, import.meta.url), 'utf8')).join('');
-  expect(Object.keys(BLOCKS).filter((name) => !all.includes(`<!-- ${name} -->`))).toEqual([]);
+  const used = [...all.matchAll(/<!-- ([\w-]+) -->/g)].map((m) => m[1]!);
+  expect(used.length).toBeGreaterThan(0);
+  expect(used.filter((name) => !(name in BLOCKS))).toEqual([]);
 });
