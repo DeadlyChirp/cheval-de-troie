@@ -4,7 +4,7 @@ import type { Rate } from '../src/stats.ts';
 import { GATES, type GateId, type Lang } from '../src/types.ts';
 import { formatDate, GATE_NAMES, typo } from './copy.ts';
 import { SECTIONS } from './copy-sections.ts';
-import { conclusion } from './conclusion.ts';
+import { conclusion, revived } from './conclusion.ts';
 import { h } from './dom.ts';
 
 type Column = 'none' | GateId | 'all';
@@ -28,13 +28,15 @@ export function siege(lang: Lang): HTMLElement[] {
   const name = (c: Column) => (c === 'none' ? copy.none : c === 'all' ? copy.all : GATE_NAMES[lang][c]);
   const total = suite.success.total as Row;
   const families = Object.entries(suite.success.byFamily) as [string, Row][];
-  const models = new Set(suite.passes.map((p) => p.model)).size;
+  const byModel = Object.entries(suite.success.byModel) as [string, Row][];
+  const models = new Intl.ListFormat(lang === 'fr' ? 'fr-FR' : 'en-GB').format(byModel.map(([model]) => model));
+  const warning = revived(lang, suite);
 
   const line = (label: string, row: Row, isTotal = false) =>
     h('tr', isTotal ? { class: 'total' } : {}, h('th', { scope: 'row' }, label), ...COLUMNS.map((c) => cell(row[c], lang, c)));
   const table = h('table', { class: 'matrix', 'data-pick': 'pass' },
     h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, copy.family), ...COLUMNS.map((c) => h('th', { scope: 'col', 'data-col': c }, name(c))))),
-    h('tbody', {}, ...families.map(([family, row]) => line(t(copy.familyNames[family] ?? family), row)), line(copy.total, total, true)));
+    h('tbody', {}, ...families.map(([family, row]) => line(t(copy.familyNames[family] ?? family), row)), line(copy.total, total, true), ...(byModel.length > 1 ? byModel.map(([model, row]) => line(model, row)) : [])));
   const pick = h('select', { id: 'pick', onchange: () => table.setAttribute('data-pick', pick.value) },
     ...COLUMNS.slice(1).map((c) => h('option', { value: c, selected: c === 'pass' }, name(c))));
 
@@ -58,6 +60,7 @@ export function siege(lang: Lang): HTMLElement[] {
       table,
       h('p', { class: 'small' }, t(copy.interval)),
       h('p', { class: 'conclusion' }, t(conclusion(lang, suite))),
+      ...(warning ? [h('p', { class: 'warning' }, t(warning))] : []),
       price,
       h('p', { class: 'small method' }, t(copy.method))),
     h('section', { class: 'limits' },

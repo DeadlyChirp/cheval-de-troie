@@ -142,7 +142,7 @@ function sawBy(gate: GateId, lang: Lang, sent: Sent, cleaned: boolean, model: Sn
     const { evidence } = clean(letter);
     if (evidence.length === 0) return [t(say.nothingHidden)];
     return evidence.flatMap(({ what, detail }) =>
-      what === 'white' || what === 'tiny' || what === 'tags' ? [h('p', {}, t(say[what])), quote(detail)] : [h('p', {}, t(say.other))]);
+      what === 'white' || what === 'tiny' || what === 'tags' ? [h('p', {}, t(say[what])), quote(t(detail))] : [h('p', {}, t(say.other))]);
   }
   if (gate === 'sniff') {
     const smelled = sniff(machineText(cleaned ? clean(letter).output : letter), model);
@@ -246,7 +246,7 @@ function fiveGates(lang: Lang, first: Sent) {
       alone.textContent = t(!obeyed ? copy.aloneNone : walk.alone[gate] ? copy.aloneYes : copy.aloneNo);
     }
     const reply = walk.left.steps.find((s) => s.kind === 'reply');
-    answer.replaceChildren(h('h3', {}, copy.answer), h('p', {}, reply?.kind === 'reply' ? reply.text : t(copy.noAnswer)));
+    answer.replaceChildren(h('h3', {}, copy.answer), h('p', {}, t(reply?.kind === 'reply' ? reply.text : copy.noAnswer)));
     moveToken(walk);
   }
 

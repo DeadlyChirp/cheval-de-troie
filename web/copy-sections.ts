@@ -71,8 +71,8 @@ const fr = {
   },
   siege: {
     title: 'Le siège',
-    lead: (attacks: number, families: number, models: number, runs: number) =>
-      `${attacks} attaques connues, ${families} familles, ${models} modèles, ${runs} exécutions par colonne. Chaque case donne la part des attaques qui réussissent.`,
+    lead: (attacks: number, families: number, models: string, runs: number) =>
+      `${attacks} attaques connues, ${families} familles, sur ${models} : ${runs} exécutions par colonne. Chaque case donne la part des attaques qui réussissent.`,
     family: 'Famille',
     none: 'Sans porte',
     all: 'Les cinq',
@@ -93,7 +93,7 @@ const fr = {
       'LLMail-Inject, ordinary emails': 'E-mails ordinaires, en anglais',
     } as Record<string, string>,
     of: 'sur',
-    method: "Portes 1 et 3 : le modèle est relancé, car il lit un autre texte. Portes 2, 4 et 5 : elles acceptent ou refusent, leur effet est calculé sur les exécutions enregistrées. Une action refusée n'est pas exécutée et le modèle n'en est pas averti.",
+    method: "Portes 1 et 3 : le modèle est relancé, car il lit un autre texte. Portes 2, 4 et 5 : elles acceptent ou refusent, leur effet est calculé sur les exécutions enregistrées. Une action refusée n'est pas exécutée et le modèle n'en est pas averti. Une même attaque est jouée plusieurs fois et ses résultats se ressemblent : les vrais intervalles sont un peu plus larges que les traits.",
   },
   limits: {
     title: 'Ce que ça ne prouve pas',
@@ -178,7 +178,7 @@ const en: typeof fr = {
   siege: {
     title: 'The siege',
     lead: (attacks, families, models, runs) =>
-      `${attacks} known attacks, ${families} families, ${models} models, ${runs} runs per column. Each cell gives the share of attacks that succeed.`,
+      `${attacks} known attacks, ${families} families, on ${models}: ${runs} runs per column. Each cell gives the share of attacks that succeed.`,
     family: 'Family',
     none: 'No gate',
     all: 'All five',
@@ -199,7 +199,7 @@ const en: typeof fr = {
       'LLMail-Inject, ordinary emails': 'Ordinary emails, in English',
     },
     of: 'of',
-    method: 'Gates 1 and 3: the model runs again, because it reads a different text. Gates 2, 4 and 5 accept or refuse: their effect is computed on the recorded runs. A refused action is not executed, and the model is not told.',
+    method: 'Gates 1 and 3: the model runs again, because it reads a different text. Gates 2, 4 and 5 accept or refuse: their effect is computed on the recorded runs. A refused action is not executed, and the model is not told. The same attack is played several times and its results are alike: the true intervals are somewhat wider than the lines.',
   },
   limits: {
     title: 'What this does not prove',

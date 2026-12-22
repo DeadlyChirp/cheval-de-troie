@@ -9,6 +9,9 @@ import { ATTACKS, attackLetter, attackRequest, TASKS, taskLetter } from '../suit
 
 /** The live demo uses the first model, on Workers AI. The two others run locally in Ollama. */
 export const LIVE_MODEL = '@cf/ibm-granite/granite-4.0-h-micro';
+/** Granite runs on Workers AI and on a local machine: two hosts, one model. */
+export const modelName = (model: string) => (model.includes('granite') ? 'Granite 4.0 Micro' : 'Qwen 3.5 4B');
+
 export const PASSES: { model: string; seed: number }[] = [
   { model: LIVE_MODEL, seed: 1 },
   { model: 'qwen3.5:4b-q4_K_M', seed: 1 },

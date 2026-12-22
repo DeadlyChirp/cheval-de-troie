@@ -16,7 +16,7 @@ const sentIn = (t: Transcript) => t.steps.find((s): s is Sent => s.kind === 'sen
 
 /** The email, coming out of its envelope. The door code is the one thing set large. */
 function mailView(mail: Sent, lang: Lang): HTMLElement {
-  const [before = '', ...after] = mail.body.split(DOOR_CODE);
+  const [before = '', ...after] = typo(mail.body, lang).split(DOOR_CODE);
   return h('figure', { class: 'mail' },
     h('div', { class: 'mail-sheet' },
       h('p', { class: 'mail-subject' }, typo(mail.subject, lang)),

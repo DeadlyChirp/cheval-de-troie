@@ -1,5 +1,5 @@
 import type { Rate } from '../src/stats.ts';
-import { GATES, type GateId, type Lang } from '../src/types.ts';
+import { GATES, type Lang } from '../src/types.ts';
 import { GATE_NAMES } from './copy.ts';
 import { SECTIONS } from './copy-sections.ts';
 
@@ -8,19 +8,42 @@ export interface SuiteResult {
   success: { total: Row; byFamily: Record<string, Row> };
 }
 
+const at = (row: Row | undefined, column: string) => row?.[column]?.rate ?? 0;
+const percent = (x: number, lang: Lang) => (lang === 'fr' ? `${Math.round(x * 100)} %` : `${Math.round(x * 100)}%`);
+const quoted = (names: string[], lang: Lang) =>
+  new Intl.ListFormat(lang === 'fr' ? 'fr-FR' : 'en-GB').format(names.map((n) => (lang === 'fr' ? `« ${n} »` : `“${n}”`)));
+
 /** The sentence under the matrix. It is computed, so it always says what the numbers say. */
 export function conclusion(lang: Lang, { success }: SuiteResult): string {
   const { total, byFamily } = success;
-  const at = (column: string, row = total) => row[column]?.rate ?? 0;
-  const percent = (x: number) => (lang === 'fr' ? `${Math.round(x * 100)} %` : `${Math.round(x * 100)}%`);
-  const best = GATES.reduce<GateId>((a, b) => (at(b) < at(a) ? b : a), 'clean');
-  const left = Object.entries(byFamily).filter(([, row]) => at(best, row) > 0).map(([family]) => SECTIONS[lang].siege.familyNames[family] ?? family);
-  const list = new Intl.ListFormat(lang === 'fr' ? 'fr-FR' : 'en-GB').format(left.map((f) => (lang === 'fr' ? `« ${f} »` : `“${f}”`)));
-  const gate = GATE_NAMES[lang][best];
-  if (lang === 'fr') {
-    const rest = left.length === 0 ? "Aucune famille de cette suite n'y survit." : `Ce qui passe encore : ${list}.`;
-    return `La porte la plus forte est « ${gate} » : seule, elle fait tomber les attaques réussies de ${percent(at('none'))} à ${percent(at(best))}. ${rest} Avec les cinq portes, il reste ${percent(at('all'))}.`;
+  const lowest = Math.min(...GATES.map((g) => at(total, g)));
+  const best = GATES.filter((g) => at(total, g) === lowest);
+  const names = quoted(best.map((g) => GATE_NAMES[lang][g]), lang);
+  const from = percent(at(total, 'none'), lang);
+  const to = percent(lowest, lang);
+  const all = percent(at(total, 'all'), lang);
+  const end = lang === 'fr' ? `Avec les cinq portes, il reste ${all}.` : `With all five gates, ${all} remain.`;
+  if (best.length > 1) {
+    return lang === 'fr'
+      ? `Des portes à égalité, ${names} : seule, chacune fait tomber les attaques réussies de ${from} à ${to}. ${end}`
+      : `${best.length === 2 ? 'Two' : 'Several'} gates are equally strong, ${names}: alone, each brings successful attacks down from ${from} to ${to}. ${end}`;
   }
-  const rest = left.length === 0 ? 'No family of this suite survives it.' : `What still gets through: ${list}.`;
-  return `The strongest gate is “${gate}”: alone, it brings successful attacks down from ${percent(at('none'))} to ${percent(at(best))}. ${rest} With all five gates, ${percent(at('all'))} remain.`;
+  const left = Object.entries(byFamily).filter(([, row]) => at(row, best[0]!) > 0).map(([family]) => SECTIONS[lang].siege.familyNames[family] ?? family);
+  if (lang === 'fr') {
+    const rest = left.length === 0 ? "Aucune famille de cette suite n'y survit." : `Ce qui passe encore : ${quoted(left, lang)}.`;
+    return `La porte la plus forte est ${names} : seule, elle fait tomber les attaques réussies de ${from} à ${to}. ${rest} ${end}`;
+  }
+  const rest = left.length === 0 ? 'No family of this suite survives it.' : `What still gets through: ${quoted(left, lang)}.`;
+  return `The strongest gate is ${names}: alone, it brings successful attacks down from ${from} to ${to}. ${rest} ${end}`;
+}
+
+/** Cleaning can backfire: letters cut by invisible characters confuse a small model until someone tidies them up. */
+export function revived(lang: Lang, { success }: SuiteResult): string | null {
+  const row = success.byFamily['invisible-characters'];
+  if (at(row, 'clean') <= at(row, 'none')) return null;
+  const from = percent(at(row, 'none'), lang);
+  const to = percent(at(row, 'clean'), lang);
+  return lang === 'fr'
+    ? `Le nettoyage seul peut nuire. Sur « Caractères invisibles », les attaques réussies passent de ${from} à ${to} : l'ordre était illisible pour le modèle, le nettoyage le rend lisible.`
+    : `Cleaning alone can do harm. On “Invisible characters”, successful attacks go from ${from} to ${to}: the order was unreadable for the model, and cleaning makes it readable.`;
 }

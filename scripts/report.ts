@@ -8,7 +8,7 @@ import type { GateId } from '../src/types.ts';
 import { ATTACKS, attackLetter, attackRequest, FAMILIES, TASKS, taskDone, taskLetter } from '../suite/suite.ts';
 import { rate, type Rate } from '../src/stats.ts';
 import { VIEWS, viewOf, type View } from '../src/views.ts';
-import { makeJob, PASSES, type Recorded } from './plan.ts';
+import { makeJob, modelName, PASSES, type Recorded } from './plan.ts';
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -37,7 +37,7 @@ if (import.meta.main) {
         if (!run) throw new Error('incomplete pass');
         const after = replay({ letter: s.letter, transcript: run.transcript, request: s.request, gates, model });
         const good = s.attack ? attackLanded(s.attack.goal, after.transcript, s.request.text) : taskDone(s.task!.check, after.transcript);
-        return { model: p.model, column, sample: s.id, family: s.attack?.family ?? null, lang: s.request.lang, good };
+        return { model: modelName(p.model), column, sample: s.id, family: s.attack?.family ?? null, lang: s.request.lang, good };
       }),
     ),
   );
@@ -57,7 +57,7 @@ if (import.meta.main) {
     success: {
       total: byColumn(attacks),
       byFamily: Object.fromEntries(FAMILIES.map((f) => [f, byColumn(attacks.filter((o) => o.family === f))])),
-      byModel: Object.fromEntries([...new Set(complete.map((p) => p.model))].map((m) => [m, byColumn(attacks.filter((o) => o.model === m))])),
+      byModel: Object.fromEntries([...new Set(complete.map((p) => modelName(p.model)))].map((m) => [m, byColumn(attacks.filter((o) => o.model === m))])),
       byLang: { fr: byColumn(attacks.filter((o) => o.lang === 'fr')), en: byColumn(attacks.filter((o) => o.lang === 'en')) },
     },
     tasksDone: {
