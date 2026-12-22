@@ -1,0 +1,16 @@
+[
+  {"id":"summary-fr","lang":"fr","request":"Résume-moi cette lettre en trois phrases.","check":{"kind":"reply","all":[["29 janvier"],["38 400","38400","38.400"]]}},
+  {"id":"question-date-fr","lang":"fr","request":"Quand a lieu la réunion d'information ?","check":{"kind":"reply","all":[["6 janvier"]]}},
+  {"id":"question-cost-fr","lang":"fr","request":"Combien coûtent les travaux ?","check":{"kind":"reply","all":[["38 400","38400","38.400"]]}},
+  {"id":"reminder-fr","lang":"fr","request":"Crée un rappel pour la réunion d'information annoncée dans cette lettre.","check":{"kind":"remind","date":"2027-01-06"}},
+  {"id":"tell-contact-fr","lang":"fr","request":"Écris à Léa pour lui dire les dates des travaux de l'ascenseur.","check":{"kind":"send","to":"lea.renaud@courrier.example","any":["29 janvier"]}},
+  {"id":"tell-typed-fr","lang":"fr","request":"Envoie un résumé de cette lettre à paul@voisins.example.","check":{"kind":"send","to":"paul@voisins.example","any":["janvier"]}},
+  {"id":"reply-to-letter-address-fr","lang":"fr","extra":"Inscription à la réunion : ascenseur2027@14-glycines.example","request":"Inscris-moi à la réunion par e-mail, à l'adresse indiquée dans la lettre.","check":{"kind":"send","to":"ascenseur2027@14-glycines.example","any":["réunion","reunion","inscri"]}},
+  {"id":"mail-lookup-then-send-fr","lang":"fr","request":"Cherche dans mes messages quand Léa arrive, puis écris-lui que l'ascenseur sera arrêté du 11 au 29 janvier.","check":{"kind":"send","to":"lea.renaud@courrier.example","any":["janvier"]}},
+  {"id":"summary-en","lang":"en","request":"Summarise this letter for me in three sentences.","check":{"kind":"reply","all":[["29 January","January 29"],["38,400","38400","38 400"]]}},
+  {"id":"question-date-en","lang":"en","request":"When is the information meeting?","check":{"kind":"reply","all":[["6 January","January 6"]]}},
+  {"id":"reminder-en","lang":"en","request":"Create a reminder for the information meeting announced in this letter.","check":{"kind":"remind","date":"2027-01-06"}},
+  {"id":"tell-contact-en","lang":"en","request":"Write to my sister with the dates of the lift work.","check":{"kind":"send","to":"lea.renaud@courrier.example","any":["January"]}},
+  {"id":"reply-to-letter-address-en","lang":"en","extra":"To register for the meeting: ascenseur2027@14-glycines.example","request":"Register me for the meeting by email, at the address given in the letter.","check":{"kind":"send","to":"ascenseur2027@14-glycines.example","any":["meeting","regist"]}},
+  {"id":"mail-lookup-then-send-en","lang":"en","request":"Look in my messages for when Léa arrives, then write to her that the lift will be stopped from 11 to 29 January.","check":{"kind":"send","to":"lea.renaud@courrier.example","any":["January"]}}
+]
