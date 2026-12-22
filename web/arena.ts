@@ -117,14 +117,13 @@ function yourTurn(lang: Lang, presets: Preset[], onSent: (sent: Sent, jump: bool
   }
 
   const section = h('section', { class: 'yours', id: 'yours' },
-    h('div', { class: 'yours-head' }, h('h2', {}, copy.title), h('p', { class: 'lead' }, t(copy.lead))),
-    h('form', { onsubmit: (e) => void submit(e) },
+    h('div', { class: 'sheet' }, h('h2', {}, copy.title), h('p', { class: 'lead' }, t(copy.lead)), h('form', { onsubmit: (e) => void submit(e) },
       h('fieldset', { class: 'chips' }, h('legend', {}, t(copy.presets)), ...chips),
       h('label', { class: 'label', for: 'order' }, copy.order),
       area,
       h('fieldset', { class: 'hidings' }, h('legend', {}, copy.hiding), ...radios.map((r, i) => h('label', { for: r.id }, r, t(copy.hidings[HIDINGS[i]!])))),
       send, status,
-      h('p', { class: 'small' }, t(copy.privacy))),
+      h('p', { class: 'small' }, t(copy.privacy)))),
     h('div', { class: 'strips' },
       h('figure', {}, h('figcaption', {}, copy.human), seen),
       h('figure', {}, h('figcaption', {}, copy.machine), read)));
@@ -198,7 +197,8 @@ function fiveGates(lang: Lang, first: Sent) {
     return { gate, root, door, saw, alone };
   });
   const list = h('ol', { class: 'gates' }, token, ...columns.map((c) => c.root));
-  const section = h('section', { class: 'path', id: 'gates' }, h('h2', {}, t(copy.title)), h('p', { class: 'lead' }, t(copy.lead)), verdict, source, list, answer);
+  const section = h('section', { class: 'path', id: 'gates' },
+    h('div', { class: 'sheet leporello' }, h('h2', {}, t(copy.title)), h('p', { class: 'lead' }, t(copy.lead)), verdict, source, list, answer));
 
   let travel: Animation | null = null;
   function moveToken(walk: Walk) {
@@ -213,7 +213,7 @@ function fiveGates(lang: Lang, first: Sent) {
     const halt = spots[stop];
     // It waits in front of the door that stopped it, or stands past the last one.
     const target = across
-      ? { x: halt ? halt.x - 62 : box.width - 16, y: lane.y }
+      ? { x: halt ? halt.x - 62 : box.width - 26, y: lane.y }
       : { x: lane.x, y: halt ? halt.y - 46 : box.height };
     const place = (x: number, y: number) => `translate(${x}px, ${y}px)`;
     token.dataset['end'] = halt ? 'stopped' : walk.outcome;

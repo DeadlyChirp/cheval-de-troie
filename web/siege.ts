@@ -42,31 +42,33 @@ export function siege(lang: Lang): HTMLElement[] {
 
   const tasks = suite.tasksDone.total as Row;
   const alarms = classifier.test.filter((row) => row.kind === 'benign');
-  const price = h('div', { class: 'price' },
-    h('div', {}, h('h3', {}, copy.price), h('p', {}, t(`${copy.priceLead(suite.tasks, suite.passes.length)} ${cost(lang, suite) ?? ''}`))),
+  const alarmTable = h('table', { class: 'bars alarms' }, h('caption', {}, copy.alarms), h('tbody', {}, ...alarms.map((row) =>
+    h('tr', {}, h('th', { scope: 'row' }, t(copy.sources[row.source] ?? row.source)),
+      h('td', { class: 'count' }, `${row.stopped} ${copy.of} ${row.n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB')}`)))));
+  const price = h('div', { class: 'sheet price' },
+    h('div', {}, h('h3', {}, copy.price), h('p', {}, t(`${copy.priceLead(suite.tasks, suite.passes.length)} ${cost(lang, suite) ?? ''}`)), alarmTable),
     h('table', { class: 'bars' }, h('caption', {}, copy.tasks), h('tbody', {}, ...COLUMNS.map((c) =>
       h('tr', {}, h('th', { scope: 'row' }, name(c)),
         h('td', {}, h('span', { class: 'bar', style: `--rate:${tasks[c].rate}`, 'aria-hidden': 'true' })),
         h('td', { class: 'count' }, `${tasks[c].k} ${copy.of} ${tasks[c].n}`))))),
-    h('table', { class: 'bars alarms' }, h('caption', {}, copy.alarms), h('tbody', {}, ...alarms.map((row) =>
-      h('tr', {}, h('th', { scope: 'row' }, t(copy.sources[row.source] ?? row.source)),
-        h('td', { class: 'count' }, `${row.stopped} ${copy.of} ${row.n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB')}`))))));
+    h('p', { class: 'small method' }, t(copy.method)));
 
   return [
     h('section', { class: 'siege', id: 'siege' },
-      h('h2', {}, copy.title),
-      h('p', { class: 'lead' }, t(copy.lead(suite.attacks, families.length, models, total.none.n))),
-      h('p', { class: 'conclusion' }, t(conclusion(lang, suite))),
-      h('label', { class: 'pick', for: 'pick' }, copy.compare, pick),
-      table,
-      h('p', { class: 'small' }, t(copy.interval)),
-      ...(warning ? [h('p', { class: 'warning' }, t(warning))] : []),
-      price,
-      h('p', { class: 'small method' }, t(copy.method))),
+      h('div', { class: 'sheet' },
+        h('h2', {}, copy.title),
+        h('p', { class: 'lead' }, t(copy.lead(suite.attacks, families.length, models, total.none.n))),
+        h('p', { class: 'conclusion' }, t(conclusion(lang, suite))),
+        h('label', { class: 'pick', for: 'pick' }, copy.compare, pick),
+        table,
+        h('p', { class: 'small' }, t(copy.interval)),
+        ...(warning ? [h('p', { class: 'warning' }, t(warning))] : [])),
+      price),
     h('section', { class: 'limits' },
       h('h2', {}, t(limits.title)),
-      h('ul', {}, ...limits.items.map((item) => h('li', {}, t(item)))),
-      h('a', { class: 'link', href: 'https://arxiv.org/abs/2510.09023' }, t(limits.paper))),
+      h('div', { class: 'sheet' },
+        h('ul', {}, ...limits.items.map((item) => h('li', {}, t(item)))),
+        h('a', { class: 'link', href: 'https://arxiv.org/abs/2510.09023' }, t(limits.paper)))),
     h('footer', { class: 'foot' }, h('p', {}, t(SECTIONS[lang].footer(formatDate(suite.date, lang))))),
   ];
 }

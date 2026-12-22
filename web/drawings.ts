@@ -42,4 +42,4 @@ export const STAMP = `<svg class="mail-stamp" viewBox="0 0 96 62" width="96" hei
 
 /** One stretch of wall with a door. Side by side, the five drawings make one continuous line. */
 export const DOOR = `<svg class="door" viewBox="0 0 200 128" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<path class="leaf" d="M64 126V62a36 36 0 0 1 72 0V126Z"/><path class="wall" d="M-400 126H62V62a38 38 0 0 1 76 0V126H600"/></svg>`;
+<path class="depth" d="M64 126V62a36 36 0 0 1 72 0V126Z"/><path class="leaf" d="M70 126V66a33 33 0 0 1 66 0V126Z"/><path class="wall" d="M-400 126H62V62a38 38 0 0 1 76 0V126H600"/></svg>`;
