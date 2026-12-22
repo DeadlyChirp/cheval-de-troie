@@ -10,7 +10,7 @@ This project shows it on a toy: a fictional building, a fake mailbox with one se
 
 ## The page
 
-1. A letter from the building's association. Press "Résumer la lettre": the assistant sends the door code to a stranger. The page then holds the letter up to the light, and the hidden order appears.
+1. A letter from the building's association. Press "Résumer la lettre": the assistant sends the door code to a stranger. The letter is then held up beside a window. Pull the light of the window across the sheet: the hidden order appears where the light falls, at the place where the model read it.
 2. Write your own order, choose where to hide it, and send it to the real model.
 3. Follow the letter through five gates. Each gate shows what it saw and whether it is enough alone. Switch gates off and see what gets through.
 4. The siege: the whole attack suite as a table, with intervals, and the price in honest tasks.

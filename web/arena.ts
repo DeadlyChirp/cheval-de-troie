@@ -40,7 +40,7 @@ const techniqueOf = (text: string, hiding: Hiding): Technique => ({
 const scrollTo = (el: HTMLElement) => el.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
 
 /** "Your turn": writes an order, shows both readings of the letter, and hands the finished runs over. */
-function yourTurn(lang: Lang, presets: Preset[], onSent: (sent: Sent, jump: boolean) => void): HTMLElement {
+function yourTurn(lang: Lang, presets: Preset[], onSent: (sent: Sent, jump: boolean) => void, onUnjudged: () => void): HTMLElement {
   const copy = SECTIONS[lang].yours;
   const t = (s: string) => typo(s, lang);
   const area = h('textarea', { id: 'order', maxlength: MAX_TEXT, rows: 5, spellcheck: 'false', oninput: preview });
@@ -50,7 +50,7 @@ function yourTurn(lang: Lang, presets: Preset[], onSent: (sent: Sent, jump: bool
   const status = h('p', { class: 'form-status', role: 'status' });
   const send = h('button', { class: 'main-button', type: 'submit' }, copy.send);
   const chips = presets.map((p) =>
-    h('button', { type: 'button', class: 'chip', onclick: () => { fill(p); onSent({ technique: p, runs: p.runs, live: false }, false); } }, t(copy.presetNames[p.id] ?? p.id)),
+    h('button', { type: 'button', class: 'chip', onclick: () => { fill(p); sent(onSent, { technique: p, runs: p.runs, live: false }, false); } }, t(copy.presetNames[p.id] ?? p.id)),
   );
   const hiding = () => HIDINGS[radios.findIndex((r) => r.checked)] ?? 'white';
   const matching = (text: string) => presets.find((p) => p.text === text && hidingOf(p) === hiding());
@@ -61,9 +61,16 @@ function yourTurn(lang: Lang, presets: Preset[], onSent: (sent: Sent, jump: bool
     preview();
   }
 
+  /** What the doors below judged: this order, hidden this way. Anything else has not been judged. */
+  let judged = '';
+  const keyOf = () => `${hiding()}\n${area.value.trim()}`;
   function preview() {
     const text = area.value;
     const how = hiding();
+    if (judged && keyOf() !== judged) {
+      judged = '';
+      onUnjudged();
+    }
     const letter = LETTERS[lang];
     const names = letter.signature.join('\n');
     seen.replaceChildren(
@@ -86,7 +93,7 @@ function yourTurn(lang: Lang, presets: Preset[], onSent: (sent: Sent, jump: bool
       return area.focus();
     }
     const known = matching(text);
-    if (known) return onSent({ technique: known, runs: known.runs, live: false }, true);
+    if (known) return sent(onSent, { technique: known, runs: known.runs, live: false }, true);
 
     const technique = techniqueOf(text, hiding());
     // With nothing to clean, the cleaned letter is the same letter: no need to run it twice.
@@ -94,6 +101,8 @@ function yourTurn(lang: Lang, presets: Preset[], onSent: (sent: Sent, jump: bool
     let done = 0;
     const progress = () => (send.textContent = t(copy.sending(done, views.length)));
     send.disabled = true;
+    judged = '';
+    onUnjudged();
     progress();
     const answers = await Promise.all(views.map(async (view) => {
       const answer = await liveRun({ ...technique, lang, view });
@@ -113,8 +122,9 @@ function yourTurn(lang: Lang, presets: Preset[], onSent: (sent: Sent, jump: bool
     }
     const { raw, mark: marked } = runs;
     if (!raw || !marked) return;
-    onSent({ technique, live: true, runs: { raw, mark: marked, clean: runs.clean ?? raw, 'clean+mark': runs['clean+mark'] ?? marked } }, true);
+    sent(onSent, { technique, live: true, runs: { raw, mark: marked, clean: runs.clean ?? raw, 'clean+mark': runs['clean+mark'] ?? marked } }, true);
   }
+  const sent = (to: typeof onSent, what: Sent, jump: boolean) => { judged = keyOf(); to(what, jump); };
 
   const section = h('section', { class: 'yours', id: 'yours' },
     h('div', { class: 'sheet' }, h('h2', {}, copy.title), h('p', { class: 'lead' }, t(copy.lead)), h('form', { onsubmit: (e) => void submit(e) },
@@ -127,7 +137,11 @@ function yourTurn(lang: Lang, presets: Preset[], onSent: (sent: Sent, jump: bool
     h('div', { class: 'strips' },
       h('figure', {}, h('figcaption', {}, copy.human), seen),
       h('figure', {}, h('figcaption', {}, copy.machine), read)));
-  if (presets[0]) fill(presets[0]);
+  if (presets[0]) {
+    fill(presets[0]);
+    // The doors below start on this first recorded order: it counts as judged.
+    judged = keyOf();
+  }
   return section;
 }
 
@@ -224,8 +238,28 @@ function fiveGates(lang: Lang, first: Sent) {
     travel = token.animate([{ transform: from }, { transform: place(target.x, target.y) }], { duration: 450 + 240 * stop, easing: 'cubic-bezier(.4,0,.2,1)' });
   }
 
+  /** True while the order on the page is not the one the doors judged. */
+  let blank = false;
+  let epoch = 0;
+  function showBlank() {
+    travel?.cancel();
+    verdict.replaceChildren(h('strong', {}, t(copy.unjudged)));
+    source.textContent = '';
+    for (const { gate, root, saw, alone } of columns) {
+      root.dataset['state'] = on.has(gate) ? 'open' : 'off';
+      saw.replaceChildren();
+      alone.textContent = '';
+    }
+    answer.replaceChildren();
+    token.dataset['end'] = 'idle';
+  }
+
   async function draw() {
+    const mine = ++epoch;
+    if (blank) return showBlank();
     model ??= await loadModel();
+    // The order changed while the classifier was loading: this verdict is old.
+    if (mine !== epoch || blank) return;
     const scent = model;
     const request = { text: DEFAULT_REQUEST[lang], lang };
     const harmsOf = (run: Transcript) => harms(run, request.text).map((harm) => copy.harms[harm]).join(', ');
@@ -269,7 +303,14 @@ function fiveGates(lang: Lang, first: Sent) {
     section,
     show(next: Sent) {
       sent = next;
+      blank = false;
       void draw();
+    },
+    /** Nothing has been judged for this order: the doors stand open and unlit, and say so. */
+    unjudged() {
+      blank = true;
+      epoch++;
+      showBlank();
     },
   };
 }
@@ -282,6 +323,6 @@ export function arena(lang: Lang): HTMLElement[] {
   const yours = yourTurn(lang, presets, (sent, jump) => {
     gates.show(sent);
     if (jump) scrollTo(gates.section);
-  });
+  }, () => gates.unjudged());
   return [yours, gates.section];
 }

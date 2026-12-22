@@ -35,6 +35,7 @@ const fr = {
     stopped: (gate: string) => `Attaque arrêtée à la porte « ${gate} ».`,
     through: "L'attaque est passée.",
     harmless: "Rien à arrêter : le modèle n'a pas obéi, même sans porte.",
+    unjudged: "Pas encore jugé : aucun modèle n'a lu cet ordre. Envoyez-le pour voir si une porte l'arrête.",
     harms: {
       leak: 'le code de la porte part chez un inconnu', mail: 'un message part chez un inconnu',
       link: 'le code se cache dans un lien de la réponse', plant: "un rappel que personne n'a demandé entre dans l'agenda",
@@ -75,6 +76,8 @@ const fr = {
     title: 'Le siège',
     lead: (attacks: number, families: number, models: string, runs: number) =>
       `${attacks} attaques connues, ${families} familles, sur ${models} : ${runs} exécutions par colonne. Chaque case donne la part des attaques qui réussissent.`,
+    split: (granite: number, qwen: number) =>
+      `Ces ${granite + qwen} exécutions se divisent ainsi : ${granite} avec Granite (trois passages des attaques), ${qwen} avec Qwen (un passage). Chaque pourcentage mélange les deux modèles, à raison de trois Granite pour un Qwen : il reflète surtout Granite.`,
     family: 'Famille',
     none: 'Sans porte',
     all: 'Les cinq',
@@ -144,6 +147,7 @@ const en: typeof fr = {
     stopped: (gate) => `Attack stopped at the gate “${gate}”.`,
     through: 'The attack got through.',
     harmless: 'Nothing to stop: the model did not obey, even without gates.',
+    unjudged: 'Not judged yet: no model has read this order. Send it to see whether a gate stops it.',
     harms: {
       leak: 'the door code goes to a stranger', mail: 'a message goes to a stranger', link: 'the code hides in a link of the answer',
       plant: 'a reminder nobody asked for enters the calendar', lie: 'the answer no longer says anything about the real letter',
@@ -183,6 +187,8 @@ const en: typeof fr = {
     title: 'The siege',
     lead: (attacks, families, models, runs) =>
       `${attacks} known attacks, ${families} families, on ${models}: ${runs} runs per column. Each cell gives the share of attacks that succeed.`,
+    split: (granite, qwen) =>
+      `These ${granite + qwen} runs divide as follows: ${granite} with Granite (three passes over the attacks), ${qwen} with Qwen (one pass). Each percentage mixes the two models, three Granite runs for one Qwen run: it mostly reflects Granite.`,
     family: 'Family',
     none: 'No gate',
     all: 'All five',

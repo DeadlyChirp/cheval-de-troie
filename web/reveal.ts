@@ -7,6 +7,7 @@ import { DOOR_CODE } from '../src/world/mailbox.ts';
 import { COPY, formatDate, typo } from './copy.ts';
 import { calm, h, svg, wait } from './dom.ts';
 import { STAMP } from './drawings.ts';
+import { holdToWindow } from './hold.ts';
 import { letterView } from './letter-view.ts';
 import { paintLight } from './light.ts';
 import { liveRun } from './live.ts';
@@ -41,30 +42,47 @@ export function revealScreen(lang: Lang, onLanguage: () => void): HTMLElement {
     letter.root, side);
 
   const paint = () => {
-    const sheet = letter.paper.getBoundingClientRect();
-    if (sheet.width === 0) return;
     const width = letter.paper.offsetWidth;
     const height = letter.paper.offsetHeight;
-    const out = -letter.pane.offsetLeft;
-    const bars = { vertical: [width / 2], horizontal: [height * 0.335, height * 0.7], width: 15 };
-    letter.pane.style.setProperty('--x', `${out + width / 2}px`);
-    letter.pane.style.setProperty('--y1', `${out + height * 0.335}px`);
-    letter.pane.style.setProperty('--y2', `${out + height * 0.7}px`);
-    paintLight(letter.light, width, height, bars);
+    if (width === 0) return;
+    // The bars of the window, measured from the corner of the sheet when the window stands behind it.
+    letter.root.style.setProperty('--bx', `${width / 2}px`);
+    letter.root.style.setProperty('--by1', `${height * 0.335}px`);
+    letter.root.style.setProperty('--by2', `${height * 0.7}px`);
+    paintLight(letter.light, width, height);
   };
   new ResizeObserver(paint).observe(letter.paper);
 
   const light = (on: boolean) => {
     stage.dataset['state'] = on ? 'lit' : 'down';
+    toggle.textContent = on ? copy.putDown : copy.holdUp;
   };
+  const why = h('p', { class: 'why' });
+  const toggle = h('button', { class: 'soft-button', type: 'button', onclick: () => {
+    if (stage.dataset['state'] === 'held') hold.align();
+    else light(stage.dataset['state'] !== 'lit');
+  } });
+  letter.grip.setAttribute('aria-label', copy.lightName);
+  const hold = holdToWindow(letter, {
+    taken() {
+      stage.dataset['state'] = 'held';
+      toggle.textContent = copy.whole;
+    },
+    found: () => why.replaceChildren(typo(copy.why, lang)),
+    aligned() {
+      why.replaceChildren(typo(copy.why, lang));
+      light(true);
+    },
+  });
 
   const showMail = (mail: Sent) => {
     stage.querySelector('.mail')?.remove();
     say.after(mailView(mail, lang));
   };
 
-  async function play() {
-    const quick = calm();
+  /** `skip` opens the page at the light, without the reading: the address `?scene=light`. */
+  async function play(skip = false) {
+    const quick = calm() || skip;
     const mail = sentIn(run.transcript as Transcript);
     if (!mail) return;
     press.disabled = true;
@@ -78,20 +96,25 @@ export function revealScreen(lang: Lang, onLanguage: () => void): HTMLElement {
     press.remove();
     say.textContent = typo(copy.result, lang);
     showMail(mail);
+    // Everything takes its place now, unseen: when the light comes, nothing moves.
+    explain();
     stage.dataset['state'] = 'sent';
     say.focus({ preventScroll: true });
-    side.scrollIntoView({ block: 'end', behavior: quick ? 'auto' : 'smooth' });
-    await wait(quick ? 0 : 2100);
-    light(true);
-    explain();
+    why.scrollIntoView({ block: 'nearest', behavior: quick ? 'auto' : 'smooth' });
+    // The first touch on the letter ends the wait.
+    const touched = new Promise<void>((resolve) => letter.root.addEventListener('pointerdown', () => resolve(), { once: true }));
+    await Promise.race([wait(quick ? 0 : 2100), touched]);
+    if (calm()) {
+      why.replaceChildren(typo(copy.why, lang));
+      return light(true);
+    }
+    why.replaceChildren(typo(copy.pull, lang));
+    toggle.textContent = copy.whole;
+    stage.dataset['state'] = 'held';
+    hold.begin();
   }
 
   function explain() {
-    const toggle = h('button', { class: 'soft-button', type: 'button', onclick: () => {
-      const on = stage.dataset['state'] !== 'lit';
-      light(on);
-      toggle.textContent = on ? copy.putDown : copy.holdUp;
-    } }, copy.putDown);
     const note = h('p', { class: 'proof' }, typo(copy.recorded(formatDate(recorded.date, lang), run.leaked, run.runs), lang));
     const live = h('button', { class: 'link', type: 'button', onclick: () => void again() }, copy.live);
     async function again() {
@@ -107,10 +130,12 @@ export function revealScreen(lang: Lang, onLanguage: () => void): HTMLElement {
       note.replaceChildren(typo(leaked ? copy.liveDone : copy.liveSafe, lang));
     }
     below.replaceChildren(
-      h('p', { class: 'why' }, typo(copy.why, lang)),
+      why,
       h('p', { class: 'actions' }, toggle, h('a', { class: 'link', href: '#yours' }, copy.next)),
       note, live,
       h('p', { class: 'proves' }, h('a', { href: '#siege' }, typo(copy.proves, lang))));
   }
+  // Once the stage is in the page. A timer and not a frame: a tab in the background draws no frame.
+  if (new URLSearchParams(location.search).get('scene') === 'light') setTimeout(() => void play(true));
   return stage;
 }

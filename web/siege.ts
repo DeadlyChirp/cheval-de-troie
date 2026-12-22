@@ -57,7 +57,7 @@ export function siege(lang: Lang): HTMLElement[] {
     h('section', { class: 'siege', id: 'siege' },
       h('div', { class: 'sheet' },
         h('h2', {}, copy.title),
-        h('p', { class: 'lead' }, t(copy.lead(suite.attacks, families.length, models, total.none.n))),
+        h('p', { class: 'lead' }, t(`${copy.lead(suite.attacks, families.length, models, total.none.n)} ${copy.split(suite.passes.filter((p) => p.model.includes('granite')).length * suite.attacks, suite.passes.filter((p) => !p.model.includes('granite')).length * suite.attacks)}`)),
         h('p', { class: 'conclusion' }, t(conclusion(lang, suite))),
         h('label', { class: 'pick', for: 'pick' }, copy.compare, pick),
         table,

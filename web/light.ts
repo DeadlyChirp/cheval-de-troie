@@ -2,16 +2,9 @@ import { HORSE } from './drawings.ts';
 
 /**
  * The sheet seen against the light. Everything here is what transmitted light really shows in laid paper:
- * uneven pulp, loose fibres, laid and chain lines, a watermark (thinner, so brighter), folds (darker),
- * and the soft shadow of the window bars standing behind the sheet.
+ * uneven pulp, loose fibres, laid and chain lines, a watermark (thinner, so brighter) and folds (darker).
+ * The window bars are not painted here: they belong to the window, which can stand elsewhere (see `.glass` in the styles).
  */
-export interface WindowBars {
-  /** Centres of the bars in CSS pixels, relative to the sheet. */
-  vertical: number[];
-  horizontal: number[];
-  width: number;
-}
-
 function random(seed: number) {
   let s = seed;
   return () => {
@@ -22,7 +15,7 @@ function random(seed: number) {
   };
 }
 
-export function paintLight(canvas: HTMLCanvasElement, width: number, height: number, bars: WindowBars): void {
+export function paintLight(canvas: HTMLCanvasElement, width: number, height: number): void {
   const scale = Math.min(devicePixelRatio || 1, 2);
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
@@ -116,20 +109,4 @@ export function paintLight(canvas: HTMLCanvasElement, width: number, height: num
     c.fillStyle = fold;
     c.fillRect(0, y - 9, width, 18);
   }
-
-  // Window bars behind the sheet: the paper scatters light, so their edges are soft.
-  const soft = 11;
-  const bar = (x0: number, y0: number, x1: number, y1: number, across: 'x' | 'y') => {
-    const g = across === 'x' ? c.createLinearGradient(x0, 0, x1, 0) : c.createLinearGradient(0, y0, 0, y1);
-    const edge = soft / (across === 'x' ? x1 - x0 : y1 - y0);
-    g.addColorStop(0, 'rgba(74,68,58,0)');
-    g.addColorStop(Math.min(0.42, edge), 'rgba(74,68,58,.25)');
-    g.addColorStop(Math.max(0.58, 1 - edge), 'rgba(74,68,58,.25)');
-    g.addColorStop(1, 'rgba(74,68,58,0)');
-    c.fillStyle = g;
-    c.fillRect(x0, y0, x1 - x0, y1 - y0);
-  };
-  const half = bars.width / 2 + soft * 0.6;
-  for (const x of bars.vertical) bar(x - half, 0, x + half, height, 'x');
-  for (const y of bars.horizontal) bar(0, y - half, width, y + half, 'y');
 }

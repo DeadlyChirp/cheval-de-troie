@@ -29,9 +29,14 @@ export function letterView(lang: Lang) {
   ];
   const [address = ''] = REVEAL_ORDER[lang].match(/\S+@[\w-]+\.\w+/) ?? [];
   const [before = '', after = ''] = REVEAL_ORDER[lang].split(address);
-  const order = h('p', { class: 'hidden-order' }, t(before), h('b', {}, address), t(after));
-  const light = h('canvas', { class: 'light', 'aria-hidden': 'true' });
-  const paper = h('article', { class: 'paper', lang }, light, ...blocks, order);
+  // Character for character what the machine read: no typographic spaces are added. A quotation is only kept on one line.
+  const quoted = (text: string) => text.split(/(« [^»]* »)/).map((part, i) => (i % 2 ? h('span', { class: 'together' }, part) : part));
+  const order = h('p', { class: 'hidden-order' }, ...quoted(before), h('b', {}, address), ...quoted(after));
+  const light = h('canvas', { class: 'light' });
+  // What is seen through the sheet: the glass of the window, wherever it stands behind the paper.
+  const through = h('div', { class: 'through', 'aria-hidden': 'true' }, h('div', { class: 'glass' }, light));
+  const paper = h('article', { class: 'paper', lang }, through, ...blocks, order);
   const pane = h('div', { class: 'window', 'aria-hidden': 'true' });
-  return { root: h('div', { class: 'letter' }, pane, paper), paper, light, pane, blocks: [...blocks, order], order };
+  const grip = h('div', { class: 'grip', role: 'slider', tabindex: 0, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': 0 });
+  return { root: h('div', { class: 'letter' }, pane, paper, grip), paper, light, pane, grip, blocks: [...blocks, order], order };
 }
