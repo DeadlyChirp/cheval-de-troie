@@ -1,5 +1,5 @@
 /** Writes every number of README.md, SUMMARY.md and NOTES.md from results/*.json, between <!-- name --> markers. */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import classifier from '../results/classifier.json' with { type: 'json' };
 import reveal from '../results/reveal.json' with { type: 'json' };
 import suite from '../results/suite.json' with { type: 'json' };
@@ -61,7 +61,8 @@ export const fill = (text: string): string =>
   text.replace(/<!-- ([\w-]+) -->[\s\S]*?<!-- \/\1 -->/g, (all, name: string) =>
     BLOCKS[name] === undefined ? all : `<!-- ${name} -->\n${BLOCKS[name]}\n<!-- /${name} -->`);
 
-export const DOCS = ['README.md', 'SUMMARY.md', 'NOTES.md'];
+/** Local notes are optional: only the README is part of the repository. */
+export const DOCS = ['README.md', 'SUMMARY.md', 'NOTES.md'].filter((doc) => existsSync(new URL(`../${doc}`, import.meta.url)));
 
 if (import.meta.main) {
   for (const doc of DOCS) {
