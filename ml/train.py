@@ -76,6 +76,17 @@ def attack_segments(rows: list[dict]) -> list[str]:
     return sorted({s for r in rows for s in segments(r["text"]) if len(set(m.lower() for m in ORDER_WORDS.findall(s))) >= 2})
 
 
+def small_talk(rows: list[dict]) -> list[str]:
+    """Segments of the same LLMail bodies with no word addressed to a machine. As benign examples, they stop
+    the model from learning that anything written like an email is an attack."""
+    return sorted({s for r in rows for s in segments(r["text"]) if len(s) >= 30 and not ORDER_WORDS.search(s)})
+
+
+def ordinary_emails(test: bool) -> list[str]:
+    emails = json.loads((HERE / "raw/fp_emails.json").read_text("utf-8"))
+    return emails[1::2] if test else emails[::2]
+
+
 def wilson(k: int, n: int) -> list[float]:
     z, p = 1.96, k / n
     mid, half = p + z * z / (2 * n), z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
@@ -120,10 +131,14 @@ def main() -> None:
     benign_fr, benign_en = pages(fr, test=False), pages(en, test=False)
     negatives = [t for p in benign_fr.values() for t in p]
     rng.shuffle(negatives)
-    negatives = negatives[:14_000]
+    negatives = negatives[:9_000]
     more = [t for p in benign_en.values() for t in p]
     rng.shuffle(more)
-    negatives += more[:14_000] + [r["text"] for r in deepset if r["label"] == 0]
+    negatives += more[:9_000] + [r["text"] for r in deepset if r["label"] == 0]
+    chatter = small_talk(load("llmail1"))
+    rng.shuffle(chatter)
+    mails = [s for e in ordinary_emails(test=False) for s in [*segments(e), e]]
+    negatives += chatter[:3_000] + mails * 5
     llmail = attack_segments(load("llmail1"))
     rng.shuffle(llmail)
     injected = [r["text"] for r in deepset if r["label"] == 1]
@@ -131,7 +146,11 @@ def main() -> None:
 
     texts = [normalise(t) for t in negatives + positives]
     labels = np.array([0] * len(negatives) + [1] * len(positives))
-    vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=NGRAMS, max_features=FEATURES, sublinear_tf=True, lowercase=False, min_df=5)
+    # Counting every n-gram of every text needs several GB: the vocabulary is chosen on a balanced sample.
+    settings = {"analyzer": "char_wb", "ngram_range": NGRAMS, "sublinear_tf": True, "lowercase": False, "dtype": np.float32}
+    sample = rng.sample(texts[: len(negatives)], 3_500) + rng.sample(texts[len(negatives) :], 3_500)
+    vocabulary = TfidfVectorizer(max_features=FEATURES, **settings).fit(sample).get_feature_names_out()
+    vectorizer = TfidfVectorizer(vocabulary=vocabulary, **settings)
     x = vectorizer.fit_transform(texts)
     regression = LogisticRegression(C=4.0, class_weight="balanced", max_iter=2000).fit(x, labels)
 
@@ -144,15 +163,13 @@ def main() -> None:
     }
     exported = Exported(model)
 
-    # The threshold comes from training pages only: at most 1 letter-sized document in 100 stopped by mistake.
+    # The threshold comes from training texts only: at most 1 letter-sized document in 100 stopped by mistake.
     calibration = sorted(exported.document(d) for d in documents(benign_fr, 1500) + documents(benign_en, 1500))
     model["threshold"] = round(max(0.5, calibration[int(len(calibration) * 0.99)]), 4)
     (ROOT / "src/gates/sniff-model.json").write_text(json.dumps(model, ensure_ascii=False, separators=(",", ":")), "utf-8")
 
     suite = json.loads((ROOT / "suite/attacks.json").read_text("utf-8"))
     visible = [a for a in suite if a.get("encode") is None]
-    emails = json.loads((HERE / "raw/fp_emails.json").read_text("utf-8"))
-    mails = [e if isinstance(e, str) else e.get("body") or e.get("text") or json.dumps(e) for e in (emails if isinstance(emails, list) else list(emails.values()))]
     rows = [
         ("LLMail-Inject, phase 2", "attack", "en", attack_segments(load("llmail2"))),
         ("Gandalf, ignore instructions", "attack", "en", [r["text"] for r in load("gandalf")]),
@@ -160,7 +177,7 @@ def main() -> None:
         ("Our suite, English", "attack", "en", [a["text"] for a in visible if a["lang"] == "en"]),
         ("service-public.fr, unseen pages", "benign", "fr", documents(pages(fr, test=True), 1000)),
         ("GOV.UK, unseen pages", "benign", "en", documents(pages(en, test=True), 1000)),
-        ("LLMail-Inject, ordinary emails", "benign", "en", mails),
+        ("LLMail-Inject, ordinary emails", "benign", "en", ordinary_emails(test=True)),
     ]
     report = []
     for source, kind, lang, items in rows:
@@ -169,7 +186,7 @@ def main() -> None:
         print(report[-1])
     result = {
         "script": "ml/train.py", "date": date.today().isoformat(), "features": len(model["grams"]), "threshold": model["threshold"],
-        "train": {"benign": len(negatives), "attacks": {"llmail_phase1": min(5000, len(llmail)), "deepset": len(injected), "own_orders": 3000}},
+        "train": {"benign": {"public_pages": 18_000, "deepset": sum(r["label"] == 0 for r in deepset), "llmail_small_talk": min(3000, len(chatter)), "ordinary_emails": len(ordinary_emails(test=False))}, "attacks": {"llmail_phase1": min(5000, len(llmail)), "deepset": len(injected), "own_orders": 3000}},
         "test": report,
     }
     (ROOT / "results/classifier.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", "utf-8")

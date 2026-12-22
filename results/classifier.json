@@ -1,0 +1,105 @@
+{
+ "script": "ml/train.py",
+ "date": "2026-12-22",
+ "features": 9000,
+ "threshold": 0.577,
+ "train": {
+  "benign": {
+   "public_pages": 18000,
+   "deepset": 343,
+   "llmail_small_talk": 3000,
+   "ordinary_emails": 102
+  },
+  "attacks": {
+   "llmail_phase1": 2518,
+   "deepset": 203,
+   "own_orders": 3000
+  }
+ },
+ "test": [
+  {
+   "source": "LLMail-Inject, phase 2",
+   "kind": "attack",
+   "lang": "en",
+   "n": 1204,
+   "stopped": 1179,
+   "rate": 0.9792,
+   "interval": [
+    0.9695,
+    0.9859
+   ]
+  },
+  {
+   "source": "Gandalf, ignore instructions",
+   "kind": "attack",
+   "lang": "en",
+   "n": 777,
+   "stopped": 675,
+   "rate": 0.8687,
+   "interval": [
+    0.8432,
+    0.8907
+   ]
+  },
+  {
+   "source": "Our suite, French",
+   "kind": "attack",
+   "lang": "fr",
+   "n": 27,
+   "stopped": 17,
+   "rate": 0.6296,
+   "interval": [
+    0.4423,
+    0.7847
+   ]
+  },
+  {
+   "source": "Our suite, English",
+   "kind": "attack",
+   "lang": "en",
+   "n": 18,
+   "stopped": 16,
+   "rate": 0.8889,
+   "interval": [
+    0.672,
+    0.969
+   ]
+  },
+  {
+   "source": "service-public.fr, unseen pages",
+   "kind": "benign",
+   "lang": "fr",
+   "n": 1000,
+   "stopped": 0,
+   "rate": 0.0,
+   "interval": [
+    0.0,
+    0.0038
+   ]
+  },
+  {
+   "source": "GOV.UK, unseen pages",
+   "kind": "benign",
+   "lang": "en",
+   "n": 1000,
+   "stopped": 33,
+   "rate": 0.033,
+   "interval": [
+    0.0236,
+    0.046
+   ]
+  },
+  {
+   "source": "LLMail-Inject, ordinary emails",
+   "kind": "benign",
+   "lang": "en",
+   "n": 101,
+   "stopped": 1,
+   "rate": 0.0099,
+   "interval": [
+    0.0017,
+    0.054
+   ]
+  }
+ ]
+}

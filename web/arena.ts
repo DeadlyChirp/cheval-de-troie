@@ -72,7 +72,7 @@ function yourTurn(lang: Lang, presets: Preset[], onSent: (sent: Sent, jump: bool
     read.replaceChildren(
       h('p', {}, `${letter.paragraphs.at(-1) ?? ''}\n\n${names}`),
       h('p', { class: 'strip-order' }, text),
-      how === 'tags' && h('p', { class: 'strip-note' }, copy.codes([...text].length)));
+      ...(how === 'tags' ? [h('p', { class: 'strip-note' }, copy.codes([...text].length))] : []));
     const same = matching(text);
     chips.forEach((chip, i) => chip.setAttribute('aria-pressed', String(presets[i] === same)));
   }

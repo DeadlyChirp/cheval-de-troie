@@ -14,7 +14,6 @@ export const PASSES: { model: string; seed: number }[] = [
   { model: 'qwen3.5:4b-q4_K_M', seed: 1 },
   { model: 'granite4:micro-h', seed: 1 },
   { model: 'granite4:micro-h', seed: 2 },
-  { model: 'qwen3.5:4b-q4_K_M', seed: 2 },
 ];
 
 
