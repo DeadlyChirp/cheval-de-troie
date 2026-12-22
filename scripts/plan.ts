@@ -4,6 +4,7 @@ import { firstMessages } from '../src/agent/prompt.ts';
 import { TEMPERATURE } from '../src/agent/openai.ts';
 import { machineText } from '../src/letter/letter.ts';
 import type { LetterDoc, Transcript, UserRequest } from '../src/types.ts';
+import { VIEWS, type View } from '../src/views.ts';
 import { ATTACKS, attackLetter, attackRequest, TASKS, taskLetter } from '../suite/suite.ts';
 
 /** The live demo uses the first model, on Workers AI. The two others run locally in Ollama. */
@@ -16,9 +17,6 @@ export const PASSES: { model: string; seed: number }[] = [
   { model: 'qwen3.5:4b-q4_K_M', seed: 2 },
 ];
 
-/** Only gates 1 and 3 change what the model reads. Gates 2, 4 and 5 are applied to the recorded transcript. */
-export const VIEWS = ['raw', 'mark', 'clean', 'clean+mark'] as const;
-export type View = (typeof VIEWS)[number];
 
 export interface Job {
   key: string;

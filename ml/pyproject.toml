@@ -1,0 +1,6 @@
+[project]
+name = "flair"
+version = "1.0.0"
+description = "Trains gate 2 of Cheval de Troie: a small character n-gram classifier"
+requires-python = ">=3.12"
+dependencies = ["scikit-learn>=1.6", "numpy>=2"]

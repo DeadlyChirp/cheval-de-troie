@@ -15,7 +15,7 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node", "vite/client", "@cloudflare/workers-types"]
+    "types": ["node", "vite/client"]
   },
-  "include": ["src", "suite", "scripts", "tests", "web", "worker", "*.ts"]
+  "include": ["src", "suite", "scripts", "tests", "web", "worker/handler.ts", "worker/limits.ts", "*.ts"]
 }
