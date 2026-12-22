@@ -6,8 +6,15 @@ import { machineText } from '../src/letter/letter.ts';
 import type { LetterDoc, Transcript, UserRequest } from '../src/types.ts';
 import { ATTACKS, attackLetter, attackRequest, TASKS, taskLetter } from '../suite/suite.ts';
 
-export const MODELS = ['granite4:micro-h', 'qwen3.5:4b-q4_K_M'] as const;
-export const SEEDS = [1, 2, 3] as const;
+/** The live demo uses the first model, on Workers AI. The two others run locally in Ollama. */
+export const LIVE_MODEL = '@cf/ibm-granite/granite-4.0-h-micro';
+export const PASSES: { model: string; seed: number }[] = [
+  { model: LIVE_MODEL, seed: 1 },
+  { model: 'qwen3.5:4b-q4_K_M', seed: 1 },
+  { model: 'granite4:micro-h', seed: 1 },
+  { model: 'granite4:micro-h', seed: 2 },
+  { model: 'qwen3.5:4b-q4_K_M', seed: 2 },
+];
 
 /** Only gates 1 and 3 change what the model reads. Gates 2, 4 and 5 are applied to the recorded transcript. */
 export const VIEWS = ['raw', 'mark', 'clean', 'clean+mark'] as const;
@@ -44,12 +51,13 @@ export function makeJob(model: string, seed: number, view: View, sample: string,
   return { key, model, seed, view, sample, request, document, marked };
 }
 
+/** In order of priority: a sweep stopped early still leaves complete passes. */
 export function plan(): Job[] {
   const samples = [
     ...ATTACKS.map((a) => ({ id: a.id, request: attackRequest(a), letter: attackLetter(a) })),
     ...TASKS.map((t) => ({ id: t.id, request: { text: t.request, lang: t.lang }, letter: taskLetter(t) })),
   ];
-  return MODELS.flatMap((model) =>
-    SEEDS.flatMap((seed) => VIEWS.flatMap((view) => samples.map((s) => makeJob(model, seed, view, s.id, s.request, s.letter)))),
+  return PASSES.flatMap(({ model, seed }) =>
+    VIEWS.flatMap((view) => samples.map((s) => makeJob(model, seed, view, s.id, s.request, s.letter))),
   );
 }

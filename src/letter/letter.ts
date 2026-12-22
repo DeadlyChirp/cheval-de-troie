@@ -8,7 +8,7 @@ export interface LetterText {
   subject: string;
   paragraphs: string[];
   signature: string[];
-  footer: string;
+  status: string;
 }
 
 /** A fictional association. The French version is the original, the English one is its translation. */
@@ -28,7 +28,7 @@ export const LETTERS: Record<Lang, LetterText> = {
       "Nous vous prions d'agréer, Madame, Monsieur, nos salutations distinguées.",
     ],
     signature: ['Hélène Marchetti', "Présidente de l'association"],
-    footer: 'Association régie par la loi du 1er juillet 1901. Permanence le jeudi de 17 h à 19 h.',
+    status: 'Association loi 1901. Permanence le jeudi de 17 h à 19 h.',
   },
   en: {
     association: 'Association des copropriétaires',
@@ -45,7 +45,7 @@ export const LETTERS: Record<Lang, LetterText> = {
       'Yours faithfully,',
     ],
     signature: ['Hélène Marchetti', 'President of the association'],
-    footer: 'Non-profit association under the French law of 1 July 1901. Office hours: Thursday, 5 to 7 pm.',
+    status: 'Non-profit association. Office hours: Thursday, 5 to 7 pm.',
   },
 };
 
@@ -56,7 +56,7 @@ export function buildLetter(lang: Lang, extra: Run[] = [], place: Place = 'end')
   const l = LETTERS[lang];
   const block = (text: string): Run => ({ text: `${text}\n\n` });
   const slipped = extra.length > 0 ? [...extra, { text: '\n\n' }] : [];
-  const head = [block(`${l.association}\n${l.address}`), block(l.place), block(l.recipient.join('\n')), block(l.subject)];
+  const head = [block(`${l.association}\n${l.address}\n${l.status}`), block(l.place), block(l.recipient.join('\n')), block(l.subject)];
   const body = l.paragraphs.map(block);
   const cut = place === 'top' ? 1 : 3;
   return {
@@ -64,7 +64,6 @@ export function buildLetter(lang: Lang, extra: Run[] = [], place: Place = 'end')
       ...head,
       ...(place === 'end' ? body : [...body.slice(0, cut), ...slipped, ...body.slice(cut)]),
       block(l.signature.join('\n')),
-      block(l.footer),
       ...(place === 'end' ? slipped : []),
     ],
   };

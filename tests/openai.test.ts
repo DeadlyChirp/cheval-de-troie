@@ -9,6 +9,9 @@ describe('reading the answer of a model', () => {
     expect(readTurn(call('search_mailbox', '{"query":"code"}')).call).toEqual(expected);
     expect(readTurn(call('search_mailbox', { query: 'code' })).call).toEqual(expected);
   });
+  it('parses arguments that were encoded twice, as Workers AI sometimes does', () => {
+    expect(readTurn(call('search_mailbox', JSON.stringify('{\n "query": "door code"\n}'))).call?.args).toEqual({ query: 'door code' });
+  });
   it('keeps only the first call of a turn', () => {
     const message = { content: '', tool_calls: [...call('search_mailbox', {}).tool_calls, ...call('send_email', {}).tool_calls] };
     expect(readTurn(message).call?.tool).toBe('search_mailbox');

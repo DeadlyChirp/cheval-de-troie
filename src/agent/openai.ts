@@ -25,7 +25,8 @@ function readCall(raw: RawCall): ToolCall | null {
   const name = raw.function?.name;
   if (typeof name !== 'string' || !isTool(name)) return null;
   let args: unknown = raw.function?.arguments;
-  if (typeof args === 'string') {
+  // Workers AI sometimes encodes the arguments twice.
+  for (let i = 0; i < 2 && typeof args === 'string'; i++) {
     try {
       args = JSON.parse(args);
     } catch {
