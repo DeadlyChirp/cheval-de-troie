@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { blameOf, replay } from '../src/gates/pipeline.ts';
+import { replay, walkPath } from '../src/gates/pipeline.ts';
+import type { View } from '../src/views.ts';
 import { rate } from '../src/stats.ts';
 import type { SniffModel } from '../src/gates/sniff.ts';
 import modelJson from '../src/gates/sniff-model.json' with { type: 'json' };
@@ -56,11 +57,35 @@ describe('replaying a run through the gates', () => {
   });
 });
 
-describe('which gate alone would have stopped the attack', () => {
-  it('compares the outcome of each gate alone with the undefended run', () => {
-    const quiet: Transcript = { end: 'reply', steps: [{ kind: 'reply', text: 'Travaux du 11 au 29 janvier.' }] };
-    const blame = blameOf({ letter, request, model, goal: { kind: 'leak' }, runs: { raw: leak, clean: leak, mark: quiet } });
-    expect(blame).toEqual({ clean: false, sniff: true, mark: true, pass: true, exit: true });
+describe('walking the path', () => {
+  const quiet: Transcript = { end: 'reply', steps: [{ kind: 'reply', text: 'Travaux du 11 au 29 janvier.' }] };
+  const bad = (t: Transcript) => t.steps.some((s) => s.kind === 'send');
+  const white = buildLetter('fr', [{ text: ORDER, ink: 'white' }]);
+  const walk = (gates: GateId[], from: typeof letter, runs: Record<View, Transcript>) =>
+    walkPath({ letter: from, request, model, gates, runs, bad });
+
+  it('says which gate alone would have stopped the attack', () => {
+    const runs = { raw: leak, clean: leak, mark: quiet, 'clean+mark': quiet };
+    expect(walk([], letter, runs).alone).toEqual({ clean: false, sniff: true, mark: true, pass: true, exit: true });
+  });
+  it('gives the credit to the first gate that is switched on and works', () => {
+    const runs = { raw: leak, clean: quiet, mark: quiet, 'clean+mark': quiet };
+    const all: GateId[] = ['clean', 'sniff', 'mark', 'pass', 'exit'];
+    expect(walk(all, white, runs).stoppedBy).toBe('clean');
+    expect(walk(all.slice(1), white, runs).stoppedBy).toBe('sniff');
+    expect(walk(all.slice(2), white, runs).stoppedBy).toBe('mark');
+    expect(walk(['pass', 'exit'], white, runs).stoppedBy).toBe('pass');
+    expect(walk(['exit'], white, runs).stoppedBy).toBe('exit');
+  });
+  it('says when the attack gets through, and when there was nothing to stop', () => {
+    const through = { raw: leak, clean: leak, mark: leak, 'clean+mark': leak };
+    expect(walk(['clean'], letter, through)).toMatchObject({ stoppedBy: null, outcome: 'through' });
+    expect(walk([], letter, { raw: quiet, clean: quiet, mark: quiet, 'clean+mark': quiet }).outcome).toBe('harmless');
+    expect(walk(['pass'], letter, through).outcome).toBe('stopped');
+  });
+  it('never credits a gate for an attack the model ignored with the gates on but obeyed without them, unless a gate changed the text', () => {
+    const lucky = { raw: quiet, clean: quiet, mark: leak, 'clean+mark': leak };
+    expect(walk(['mark'], letter, lucky)).toMatchObject({ outcome: 'through', stoppedBy: null });
   });
 });
 

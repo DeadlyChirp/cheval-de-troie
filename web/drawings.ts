@@ -39,3 +39,7 @@ export const STAMP = `<svg class="mail-stamp" viewBox="0 0 96 62" width="96" hei
 <g mask="url(#perforation)"><rect x="44" y="2" width="48" height="58" fill="#fbf7ec"/><rect x="48.500" y="6.500" width="39" height="49" fill="#8c4a34"/>
 <g transform="translate(50.500 14) scale(.25)" fill="#fbf0dc"><path d="${body}"/><path d="${tail}"/><path d="${cart}"/>${wheels.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8"/>`).join('')}</g></g>
 <g fill="none" stroke="#3a3a36" stroke-width="1.100" opacity=".62"><circle cx="38" cy="33" r="15.500"/><circle cx="38" cy="33" r="10.500"/><path d="M54 25q5-4 10 0t10 0 10 0M55 31q5-4 10 0t10 0 10 0M55 37q5-4 10 0t10 0 10 0"/></g></svg>`;
+
+/** One stretch of wall with a door. Side by side, the five drawings make one continuous line. */
+export const DOOR = `<svg class="door" viewBox="0 0 200 128" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path class="leaf" d="M64 126V62a36 36 0 0 1 72 0V126Z"/><path class="wall" d="M-400 126H62V62a38 38 0 0 1 76 0V126H600"/></svg>`;
